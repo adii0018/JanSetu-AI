@@ -46,7 +46,7 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
 
   if (loading) {
     return (
-      <div className="card" style={{ padding: '1.5rem', background: '#FFFFFF', borderRadius: 20 }}>
+      <div style={{ padding: '1.5rem', background: 'var(--aura-tile)', borderRadius: 24, border: '1px solid var(--aura-line)', boxShadow: 'var(--shadow-aura)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
           <div className="skeleton" style={{ width: 40, height: 40, borderRadius: 10 }} />
           <div>
@@ -63,63 +63,63 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
   }
 
   return (
-    <div className="card" style={{ padding: '1.5rem', background: '#FFFFFF', borderRadius: 20, border: '1px solid var(--border)' }}>
+    <div style={{ padding: '1.5rem', background: 'var(--aura-tile)', borderRadius: 24, border: '1px solid var(--aura-line)', boxShadow: 'var(--shadow-aura)', color: 'var(--aura-ink)' }}>
       {/* ── Header Bar ─────────────────────────────────────────── */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', borderBottom: '1px solid var(--border)', paddingBottom: '1.25rem', marginBottom: '1.25rem' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', borderBottom: '1px solid var(--aura-line)', paddingBottom: '1.25rem', marginBottom: '1.25rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
           <div
             style={{
               width: 44,
               height: 44,
-              borderRadius: 12,
-              background: 'var(--deep-moss)',
-              color: '#FFFFFF',
+              borderRadius: 14,
+              background: 'var(--aura-ink)',
+              color: 'var(--aura-paper)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 4px 12px rgba(18, 53, 36, 0.25)',
               flexShrink: 0,
             }}
           >
-            <Cpu size={22} />
+            <Cpu size={20} />
           </div>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--ink)', margin: 0, fontFamily: 'var(--font-heading)' }}>
-                🤖 AI Auto-Grouped Problem Clusters
+              <h3 style={{ fontSize: '1.35rem', fontWeight: 400, color: 'var(--aura-ink)', margin: 0, fontFamily: 'var(--font-display)' }}>
+                AI Auto-Grouped Problem Clusters
               </h3>
               <span
+                className="aura-mono"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 4,
-                  fontSize: '0.6875rem',
-                  fontWeight: 700,
-                  background: 'var(--leaf-pale)',
-                  color: 'var(--deep-moss)',
-                  border: '1px solid var(--leaf-light)',
+                  fontSize: '0.68rem',
+                  fontWeight: 500,
+                  background: 'var(--aura-sage)',
+                  color: 'var(--aura-ink)',
+                  border: '1px solid var(--aura-line)',
                   padding: '0.2rem 0.6rem',
-                  borderRadius: 14,
+                  borderRadius: 999,
                 }}
               >
-                <Sparkles size={11} /> TF-IDF VECTOR MATCHING
+                <Sparkles size={11} color="var(--aura-accent)" /> TF-IDF VECTOR MATCHING
               </span>
             </div>
-            <p style={{ fontSize: '0.8125rem', color: 'var(--ink-soft)', margin: '0.2rem 0 0 0' }}>
-              Cosine similarity vector algorithms auto-detect and group duplicate citizen complaints in real-time across 10+ Indian languages.
+            <p style={{ fontSize: '0.84rem', color: 'var(--aura-muted)', margin: '0.25rem 0 0 0' }}>
+              Cosine similarity groups duplicate citizen complaints in real-time across 10+ Indian languages.
             </p>
           </div>
         </div>
 
         {/* Realtime Stats Pills */}
         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <div style={{ background: '#F8FAFC', border: '1px solid var(--border)', padding: '0.4rem 0.75rem', borderRadius: 12, textAlign: 'center' }}>
-            <div style={{ fontSize: '0.68rem', color: 'var(--ink-soft)', fontWeight: 600 }}>TOTAL CLUSTERS</div>
-            <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--ink)' }}>{clusters.length}</div>
+          <div style={{ background: 'var(--aura-paper)', border: '1px solid var(--aura-line)', padding: '0.45rem 0.85rem', borderRadius: 14, textAlign: 'center' }}>
+            <div className="aura-mono" style={{ fontSize: '0.66rem', color: 'var(--aura-muted)' }}>TOTAL CLUSTERS</div>
+            <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--aura-ink)' }}>{clusters.length}</div>
           </div>
-          <div style={{ background: 'var(--leaf-pale)', border: '1px solid var(--leaf-light)', padding: '0.4rem 0.75rem', borderRadius: 12, textAlign: 'center' }}>
-            <div style={{ fontSize: '0.68rem', color: 'var(--deep-moss)', fontWeight: 600 }}>MERGED DUPES</div>
-            <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--deep-moss)' }}>{totalMergedCount} reports</div>
+          <div style={{ background: 'var(--aura-sage)', border: '1px solid var(--aura-line)', padding: '0.45rem 0.85rem', borderRadius: 14, textAlign: 'center' }}>
+            <div className="aura-mono" style={{ fontSize: '0.66rem', color: 'var(--aura-muted)' }}>MERGED DUPES</div>
+            <div style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--aura-ink)' }}>{totalMergedCount} reports</div>
           </div>
         </div>
       </div>
@@ -127,25 +127,24 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
       {/* ── Filter Tabs & Search Bar ──────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.25rem' }}>
         {/* Tabs */}
-        <div style={{ display: 'flex', gap: '0.35rem', background: '#F1F5F9', padding: '0.25rem', borderRadius: 12 }}>
+        <div style={{ display: 'flex', gap: '0.35rem', background: 'var(--aura-cream)', border: '1px solid var(--aura-line)', padding: '0.25rem', borderRadius: 999, flexWrap: 'wrap' }}>
           {[
             { id: 'all', label: `All Clusters (${clusters.length})` },
-            { id: 'merged', label: `🔗 Merged Dupes Only (${clusters.filter((c) => c.count > 1).length})` },
-            { id: 'urgent', label: `⚡ High Urgency` },
+            { id: 'merged', label: `Merged Dupes (${clusters.filter((c) => c.count > 1).length})` },
+            { id: 'urgent', label: `High Urgency` },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as any)}
               style={{
-                padding: '0.35rem 0.75rem',
-                borderRadius: 8,
-                fontSize: '0.78125rem',
-                fontWeight: activeTab === tab.id ? 700 : 500,
-                background: activeTab === tab.id ? '#FFFFFF' : 'transparent',
-                color: activeTab === tab.id ? 'var(--ink)' : 'var(--ink-soft)',
+                padding: '0.38rem 0.85rem',
+                borderRadius: 999,
+                fontSize: '0.78rem',
+                fontWeight: activeTab === tab.id ? 600 : 500,
+                background: activeTab === tab.id ? 'var(--aura-ink)' : 'transparent',
+                color: activeTab === tab.id ? 'var(--aura-paper)' : 'var(--aura-muted)',
                 border: 'none',
-                boxShadow: activeTab === tab.id ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
                 cursor: 'pointer',
                 transition: 'all 160ms ease',
               }}
@@ -157,19 +156,20 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
 
         {/* Search Input */}
         <div style={{ position: 'relative', width: 260 }}>
-          <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-soft)' }} />
+          <Search size={14} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--aura-muted)' }} />
           <input
             type="text"
-            placeholder="Search problem clusters..."
+            placeholder="Search problem clusters…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             style={{
               width: '100%',
-              padding: '0.4rem 0.75rem 0.4rem 2.2rem',
-              fontSize: '0.8125rem',
-              borderRadius: 10,
-              border: '1px solid var(--border)',
-              background: '#F8FAFC',
+              padding: '0.45rem 0.85rem 0.45rem 2.3rem',
+              fontSize: '0.82rem',
+              borderRadius: 999,
+              border: '1px solid var(--aura-line)',
+              background: 'var(--aura-paper)',
+              color: 'var(--aura-ink)',
               outline: 'none',
               fontFamily: 'var(--font-body)',
             }}
@@ -179,7 +179,7 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
 
       {/* ── Cluster List ─────────────────────────────────────── */}
       {filteredClusters.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '2.5rem 1rem', background: '#F8FAFC', borderRadius: 14, border: '1px border-dashed var(--border)', color: 'var(--ink-soft)', fontSize: '0.875rem' }}>
+        <div style={{ textAlign: 'center', padding: '2.5rem 1rem', background: 'var(--aura-paper)', borderRadius: 16, border: '1px dashed var(--aura-line)', color: 'var(--aura-muted)', fontSize: '0.875rem' }}>
           No problem clusters found matching current filter/search.
         </div>
       ) : (
@@ -188,27 +188,25 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
             const isExpanded = expandedCluster === c.cluster_id;
             const isMulti = c.count > 1;
 
-            // Urgency Badge styling
-            let urgencyColor = '#25D366';
-            let urgencyBg = '#E7FCE9';
+            let urgencyColor = 'var(--aura-ink)';
+            let urgencyBg = 'var(--aura-sage)';
             if (c.avg_urgency >= 70) {
-              urgencyColor = '#C0392B';
-              urgencyBg = '#FADBD8';
+              urgencyColor = 'var(--aura-accent)';
+              urgencyBg = 'var(--aura-blush)';
             } else if (c.avg_urgency >= 45) {
-              urgencyColor = '#D97706';
-              urgencyBg = '#FEF3C7';
+              urgencyColor = 'var(--aura-ink)';
+              urgencyBg = 'var(--aura-tint-butter)';
             }
 
             return (
               <div
                 key={c.cluster_id}
                 style={{
-                  border: isMulti ? '1.5px solid var(--moss)' : '1px solid var(--border)',
-                  borderRadius: 14,
-                  background: isMulti ? '#F4FBF5' : '#FFFFFF',
+                  border: isMulti ? '1.5px solid var(--aura-accent)' : '1px solid var(--aura-line)',
+                  borderRadius: 18,
+                  background: isMulti ? 'var(--aura-cream)' : 'var(--aura-paper)',
                   transition: 'all 200ms ease',
                   overflow: 'hidden',
-                  boxShadow: isMulti ? '0 2px 8px rgba(37, 211, 102, 0.08)' : 'none',
                 }}
               >
                 {/* Cluster Header Row */}
@@ -224,17 +222,16 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', flex: 1, minWidth: 0 }}>
-                    {/* Category Pill */}
                     <div
+                      className="aura-mono"
                       style={{
-                        padding: '0.35rem 0.7rem',
-                        borderRadius: 8,
-                        background: isMulti ? 'var(--deep-moss)' : '#475569',
-                        color: '#FFFFFF',
-                        fontWeight: 700,
-                        fontSize: '0.75rem',
+                        padding: '0.32rem 0.7rem',
+                        borderRadius: 999,
+                        background: isMulti ? 'var(--aura-accent)' : 'var(--aura-ink)',
+                        color: 'var(--aura-paper)',
+                        fontWeight: 600,
+                        fontSize: '0.72rem',
                         whiteSpace: 'nowrap',
-                        letterSpacing: '0.02em',
                       }}
                     >
                       {c.category}
@@ -242,36 +239,36 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
 
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
-                        <span style={{ fontWeight: 700, color: 'var(--ink)', fontSize: '0.95rem' }}>
+                        <span style={{ fontWeight: 600, color: 'var(--aura-ink)', fontSize: '0.95rem' }}>
                           {c.cluster_name}
                         </span>
 
                         {isMulti && (
                           <span
+                            className="aura-mono"
                             style={{
-                              fontSize: '0.6875rem',
-                              fontWeight: 700,
-                              background: '#128C7E',
-                              color: '#FFFFFF',
+                              fontSize: '0.68rem',
+                              fontWeight: 600,
+                              background: 'var(--aura-sage)',
+                              color: 'var(--aura-ink)',
+                              border: '1px solid var(--aura-line)',
                               padding: '0.15rem 0.55rem',
-                              borderRadius: 12,
+                              borderRadius: 999,
                               display: 'inline-flex',
                               alignItems: 'center',
-                              gap: 3,
+                              gap: 4,
                             }}
                           >
-                            <Layers size={10} /> {c.count} DUPES MERGED BY AI
+                            <Layers size={10} /> {c.count} DUPES MERGED
                           </span>
                         )}
                       </div>
 
-                      <div style={{ fontSize: '0.78125rem', color: 'var(--ink-soft)', marginTop: 4, display: 'flex', alignItems: 'center', gap: '1.1rem', flexWrap: 'wrap' }}>
-                        <span>📍 Location: <b>{c.location || 'Pan-India'}</b></span>
-                        <span style={{ color: isMulti ? 'var(--deep-moss)' : 'var(--ink-soft)', fontWeight: isMulti ? 700 : 500 }}>
-                          🔥 Priority Multiplier: <b>x{c.demand_multiplier}</b>
-                        </span>
-                        <span style={{ color: urgencyColor, background: urgencyBg, padding: '0.1rem 0.45rem', borderRadius: 8, fontWeight: 700, fontSize: '0.72rem' }}>
-                          ⚡ Urgency {c.avg_urgency}/100
+                      <div className="aura-mono" style={{ fontSize: '0.74rem', color: 'var(--aura-muted)', marginTop: 5, display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
+                        <span>Location: <b style={{ color: 'var(--aura-ink)' }}>{c.location || 'Pan-India'}</b></span>
+                        <span>Multiplier: <b style={{ color: 'var(--aura-ink)' }}>x{c.demand_multiplier}</b></span>
+                        <span style={{ color: urgencyColor, background: urgencyBg, padding: '0.12rem 0.5rem', borderRadius: 999, border: '1px solid var(--aura-line)', fontWeight: 600, fontSize: '0.7rem' }}>
+                          Urgency {c.avg_urgency}/100
                         </span>
                       </div>
                     </div>
@@ -279,44 +276,45 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                     <span
+                      className="aura-mono"
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 5,
-                        fontSize: '0.8125rem',
-                        fontWeight: 700,
-                        color: isMulti ? 'var(--deep-moss)' : 'var(--ink)',
-                        background: '#FFFFFF',
+                        fontSize: '0.76rem',
+                        fontWeight: 500,
+                        color: 'var(--aura-ink)',
+                        background: 'var(--aura-paper)',
                         padding: '0.35rem 0.8rem',
-                        borderRadius: 20,
-                        border: '1px solid var(--border)',
+                        borderRadius: 999,
+                        border: '1px solid var(--aura-line)',
                       }}
                     >
-                      <Users size={14} /> {c.count} {c.count === 1 ? 'Report' : 'Reports'}
+                      <Users size={13} /> {c.count} {c.count === 1 ? 'Report' : 'Reports'}
                     </span>
 
-                    {isExpanded ? <ChevronUp size={18} color="var(--ink-soft)" /> : <ChevronDown size={18} color="var(--ink-soft)" />}
+                    {isExpanded ? <ChevronUp size={18} color="var(--aura-muted)" /> : <ChevronDown size={18} color="var(--aura-muted)" />}
                   </div>
                 </div>
 
-                {/* Expanded Original Complaint Texts with Vector Cosine Similarity Details */}
+                {/* Expanded Original Complaint Texts */}
                 {isExpanded && (
                   <div
                     style={{
                       padding: '1rem 1.25rem',
-                      borderTop: '1px solid var(--border)',
-                      background: '#FFFFFF',
+                      borderTop: '1px solid var(--aura-line)',
+                      background: 'var(--aura-paper)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: '0.75rem',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <div style={{ fontSize: '0.78125rem', fontWeight: 700, color: 'var(--deep-moss)', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: 5 }}>
-                        <CheckCircle2 size={14} /> Citizen Complaints Auto-Merged Into This Intent Cluster:
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+                      <div className="aura-mono" style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--aura-accent)', textTransform: 'uppercase', letterSpacing: '0.04em', display: 'flex', alignItems: 'center', gap: 5 }}>
+                        <CheckCircle2 size={14} /> Auto-Merged Citizen Reports
                       </div>
-                      <span style={{ fontSize: '0.72rem', color: 'var(--ink-soft)', fontFamily: 'monospace' }}>
-                        Embedding Vector Match Threshold: &gt;0.25 Cosine
+                      <span className="aura-mono" style={{ fontSize: '0.7rem', color: 'var(--aura-muted)' }}>
+                        Vector Match &gt;0.25 Cosine
                       </span>
                     </div>
 
@@ -325,13 +323,12 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
                         key={idx}
                         style={{
                           padding: '0.75rem 1rem',
-                          borderRadius: 10,
-                          background: '#F8FAFC',
-                          borderLeft: '4px solid var(--moss)',
-                          border: '1px solid var(--border)',
-                          borderLeftWidth: 4,
-                          fontSize: '0.84375rem',
-                          color: 'var(--ink)',
+                          borderRadius: 12,
+                          background: 'var(--aura-tile)',
+                          border: '1px solid var(--aura-line)',
+                          borderLeft: '3px solid var(--aura-accent)',
+                          fontSize: '0.84rem',
+                          color: 'var(--aura-ink)',
                           display: 'flex',
                           alignItems: 'flex-start',
                           justifyContent: 'space-between',
@@ -339,22 +336,21 @@ export function SemanticClusterCard({ clusters, loading = false }: SemanticClust
                         }}
                       >
                         <div style={{ flex: 1 }}>
-                          <span style={{ fontWeight: 700, color: 'var(--deep-moss)', marginRight: 6 }}>
+                          <span style={{ fontWeight: 600, color: 'var(--aura-accent)', marginRight: 6 }}>
                             Citizen #{idx + 1}:
                           </span>
-                          "{text}"
+                          &ldquo;{text}&rdquo;
                         </div>
                         {c.complaint_ids[idx] && (
                           <span
+                            className="aura-mono"
                             style={{
                               fontSize: '0.72rem',
-                              fontFamily: 'monospace',
-                              fontWeight: 600,
-                              background: '#FFFFFF',
-                              padding: '0.2rem 0.5rem',
-                              borderRadius: 6,
-                              border: '1px solid var(--border)',
-                              color: 'var(--ink-soft)',
+                              background: 'var(--aura-paper)',
+                              padding: '0.2rem 0.55rem',
+                              borderRadius: 999,
+                              border: '1px solid var(--aura-line)',
+                              color: 'var(--aura-muted)',
                             }}
                           >
                             {c.complaint_ids[idx]}

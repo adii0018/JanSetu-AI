@@ -1,7 +1,7 @@
 @import "tailwindcss";
+@import "./aura/tokens.css";
 
-/* ── Google Fonts ────────────────────────────────────────────── */
-/* Fraunces (display/serif) + Space Grotesk (body) */
+/* ── AURA 4.0 Typography & Tokens imported via ./aura/tokens.css ── */
 
 /* ── Design Tokens ──────────────────────────────────────────── */
 :root {
@@ -59,17 +59,17 @@ html {
 }
 
 body {
-  background: var(--white);
-  color: var(--ink);
+  background: var(--aura-paper, #FDFBF6);
+  color: var(--aura-ink, #1F2D26);
   font-family: var(--font-body);
-  font-size: 0.9375rem;
-  line-height: 1.65;
+  font-size: 1rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 :focus-visible {
-  outline: 2px solid var(--leaf);
+  outline: 2px solid var(--aura-accent, #C9482C);
   outline-offset: 3px;
   border-radius: 4px;
 }

@@ -1,0 +1,329 @@
+/* ============================================================================
+   AURA 4.0 — Craft & Cream Design Tokens
+   All tokens are overridable via CSS custom properties or AuraProvider config.
+   ============================================================================ */
+
+:root {
+  /* ── Core Creamy Soft System ─────────────────────────────────────────────── */
+  --aura-paper: #FDFBF6;
+  --aura-ink: #1A1816;
+  --aura-muted: #5C5752;
+  --aura-line: rgba(26, 24, 22, 0.13);
+  --aura-line-strong: rgba(26, 24, 22, 0.24);
+  --aura-tile: #FFFFFF;
+  --aura-accent: #C9482C;
+  --aura-accent-soft: rgba(201, 72, 44, 0.55);
+  --aura-accent-pale: rgba(201, 72, 44, 0.10);
+  --aura-butter: #F0C766;
+
+  /* ── Card Tint Family (same batch ~93% lightness) ─────────────────────────── */
+  --aura-oat: #EFE7DB;
+  --aura-mist: #E7ECE7;
+  --aura-blush: #F4E4DF;
+  --aura-sage: #E7E9DF;
+  --aura-tint-butter: #F0E6CF;
+  --aura-sky: #E4ECF0;
+  --aura-lilac: #ECE8F0;
+
+  /* ── Pastel Studio Card Tints (for Citizen Ledger Desk) ──────────────────── */
+  --pastel-sky: #E3F4FF;
+  --pastel-sky-pill: #C0E5FF;
+  --pastel-peach: #FFE7D1;
+  --pastel-peach-pill: #FFD1A8;
+  --pastel-lavender: #EDE5FF;
+  --pastel-lavender-pill: #D8C7FF;
+  --pastel-mint: #DFF9EF;
+  --pastel-mint-pill: #B6EEDD;
+
+  /* ── Inverted Closing Moment (Pure Obsidian Black, matches dark toggle) ─── */
+  --aura-dark-surface: #050506;
+  --aura-dark-ink: #F5F2EB;
+  --aura-dark-muted: #A1A1AA;
+  --aura-dark-line: rgba(255, 255, 255, 0.12);
+
+  /* ── Typography Voices ───────────────────────────────────────────────────── */
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-hand: 'Caveat', cursive;
+
+  /* ── Spacing Ladder (4px base) ───────────────────────────────────────────── */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --space-128: 128px;
+  --space-160: 160px;
+
+  --aura-container: 1240px;
+  --aura-side-pad: clamp(18px, 4vw, 48px);
+  --aura-grid-gap: clamp(14px, 2vw, 24px);
+  --aura-section-gap: clamp(70px, 10vw, 130px);
+  --aura-header-gap: clamp(44px, 4.5vw, 56px);
+
+  /* ── Radii Ladder ────────────────────────────────────────────────────────── */
+  --radius-tile: 16px;
+  --radius-pill: 999px;
+  --radius-card: 28px;
+  --radius-polaroid: 3px;
+  --radius-sticky: 2px;
+  --radius-asymmetric: 56px 18px 56px 18px;
+
+  /* ── Warm Layered Shadows (never cool grey) ──────────────────────────────── */
+  --shadow-aura: 0 1px 0 rgba(31, 45, 38, 0.04), 0 14px 30px -18px rgba(70, 50, 30, 0.28);
+  --shadow-aura-lift: 0 2px 0 rgba(31, 45, 38, 0.05), 0 22px 42px -18px rgba(70, 50, 30, 0.34);
+  --shadow-polaroid: 0 1px 2px rgba(31, 45, 38, 0.08), 0 12px 24px -12px rgba(70, 50, 30, 0.26);
+
+  /* ── Motion Language ─────────────────────────────────────────────────────── */
+  --ease-expo-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-micro: 150ms;
+  --dur-base: 400ms;
+  --dur-reveal: 800ms;
+  --dur-hero: 1200ms;
+
+  /* ── Legacy JanSetu Semantic Bridges (preserves existing components) ─────── */
+  --paper: var(--aura-paper);
+  --white: var(--aura-tile);
+  --panel: var(--aura-tile);
+  --surface: var(--aura-mist);
+  --bg-page: var(--aura-paper);
+  --surface-card: var(--aura-tile);
+  --ink: var(--aura-ink);
+  --ink-soft: var(--aura-muted);
+  --deep-moss: #1A1816;
+  --moss: #3B3530;
+  --leaf: #C9482C;
+  --leaf-light: #E7ECE7;
+  --leaf-pale: #EFE7DB;
+  --border: var(--aura-line);
+  --border-strong: var(--aura-line-strong);
+  --shadow-card: var(--shadow-aura);
+  --radius-control: 12px;
+}
+
+/* ── Rich Obsidian Editorial Dark Mode (Baby Pink accent on pure black) ──── */
+[data-theme="dark"] {
+  --aura-paper: #0A0A0B;
+  --aura-ink: #F5F2EB;
+  --aura-muted: #A1A1AA;
+  --aura-line: rgba(255, 255, 255, 0.11);
+  --aura-line-strong: rgba(255, 255, 255, 0.22);
+  --aura-tile: #141416;
+  --aura-accent: #F9B4C4;
+  --aura-accent-soft: rgba(249, 180, 196, 0.55);
+  --aura-accent-pale: rgba(249, 180, 196, 0.14);
+
+  --aura-oat: #17171A;
+  --aura-mist: #14181B;
+  --aura-blush: #26191E;
+  --aura-sage: #151816;
+  --aura-tint-butter: #1E1B14;
+  --aura-sky: #14191F;
+  --aura-lilac: #1A1720;
+
+  --pastel-sky: #16222B;
+  --pastel-sky-pill: #1E3240;
+  --pastel-peach: #261D17;
+  --pastel-peach-pill: #36271E;
+  --pastel-lavender: #1E1A2B;
+  --pastel-lavender-pill: #2C2540;
+  --pastel-mint: #15241F;
+  --pastel-mint-pill: #1D342C;
+
+  --aura-dark-surface: #050506;
+  --aura-dark-ink: #F5F2EB;
+  --aura-dark-muted: #A1A1AA;
+  --aura-dark-line: rgba(255, 255, 255, 0.12);
+
+  --shadow-aura: 0 1px 0 rgba(255, 255, 255, 0.03), 0 18px 36px -18px rgba(0, 0, 0, 0.8);
+  --shadow-aura-lift: 0 2px 0 rgba(255, 255, 255, 0.05), 0 26px 48px -18px rgba(0, 0, 0, 0.9);
+
+  --paper: var(--aura-paper);
+  --white: var(--aura-tile);
+  --panel: var(--aura-tile);
+  --surface: var(--aura-mist);
+  --bg-page: var(--aura-paper);
+  --surface-card: var(--aura-tile);
+  --ink: var(--aura-ink);
+  --ink-soft: var(--aura-muted);
+  --deep-moss: #141416;
+  --moss: #27272A;
+  --leaf: var(--aura-accent);
+  --leaf-light: #27272A;
+  --leaf-pale: #17171A;
+  --border: var(--aura-line);
+  --border-strong: var(--aura-line-strong);
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --aura-paper: #0A0A0B;
+    --aura-ink: #F5F2EB;
+    --aura-muted: #A1A1AA;
+    --aura-line: rgba(255, 255, 255, 0.11);
+    --aura-line-strong: rgba(255, 255, 255, 0.22);
+    --aura-tile: #141416;
+    --aura-accent: #F9B4C4;
+    --aura-accent-soft: rgba(249, 180, 196, 0.55);
+    --aura-accent-pale: rgba(249, 180, 196, 0.14);
+
+    --aura-oat: #17171A;
+    --aura-mist: #14181B;
+    --aura-blush: #26191E;
+    --aura-sage: #151816;
+    --aura-tint-butter: #1E1B14;
+    --aura-sky: #14191F;
+    --aura-lilac: #1A1720;
+
+    --paper: var(--aura-paper);
+    --white: var(--aura-tile);
+    --panel: var(--aura-tile);
+    --surface: var(--aura-mist);
+    --bg-page: var(--aura-paper);
+    --surface-card: var(--aura-tile);
+    --ink: var(--aura-ink);
+    --ink-soft: var(--aura-muted);
+    --border: var(--aura-line);
+    --border-strong: var(--aura-line-strong);
+  }
+}
+
+/* ── Global Selection & Focus Rings ───────────────────────────────────────── */
+::selection {
+  background: var(--aura-butter);
+  color: #1F2D26;
+}
+
+:focus-visible {
+  outline: 2px solid var(--aura-accent);
+  outline-offset: 3px;
+}
+
+/* ── AURA Typography Utilities ────────────────────────────────────────────── */
+.aura-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 9vw, 8.6rem);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: var(--aura-ink);
+  text-wrap: balance;
+}
+
+.aura-heading {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(2.3rem, 5vw, 4.2rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--aura-ink);
+  max-width: 15ch;
+  text-wrap: balance;
+}
+
+.aura-card-title {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(1.7rem, 2.5vw, 2.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--aura-ink);
+  text-wrap: balance;
+}
+
+.aura-body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: clamp(1.02rem, 1.15vw, 1.15rem);
+  line-height: 1.55;
+  color: var(--aura-muted);
+  max-width: 52ch;
+  text-wrap: pretty;
+}
+
+.aura-mono {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: clamp(0.78rem, 0.85vw, 0.85rem);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.aura-stat-num {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 2.2rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--aura-ink);
+}
+
+.aura-hand {
+  font-family: var(--font-hand);
+  font-weight: 500;
+  font-size: clamp(1.4rem, 1.7vw, 1.7rem);
+  line-height: 1.25;
+  color: var(--aura-ink);
+}
+
+/* ── Container & Grid ─────────────────────────────────────────────────────── */
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.aura-container {
+  max-width: var(--aura-container);
+  margin-inline: auto;
+  padding-inline: var(--aura-side-pad);
+}
+
+.aura-grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--aura-grid-gap);
+}
+
+@media (max-width: 900px) {
+  .aura-grid-12 {
+    grid-template-columns: 1fr;
+  }
+  .aura-grid-12 > * {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+/* ── Ambient Bobbing (owns `transform` ONLY; interaction owns `translate/rotate/scale`) ── */
+@keyframes auraBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-9px); }
+}
+
+.aura-bob {
+  animation: auraBob 6s ease-in-out infinite;
+}
+
+/* ── Reduced Motion Overrides ─────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}

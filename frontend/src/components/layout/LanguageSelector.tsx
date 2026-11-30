@@ -147,11 +147,11 @@ export function LanguageSelector() {
           alignItems: 'center',
           gap: '0.45rem',
           padding: '0.45rem 0.85rem',
-          borderRadius: 24,
-          background: isOpen ? 'rgba(18, 53, 36, 0.1)' : 'rgba(18, 53, 36, 0.05)',
-          border: '1px solid rgba(18, 53, 36, 0.12)',
-          color: 'var(--ink)',
-          fontWeight: 700,
+          borderRadius: 999,
+          background: isOpen ? 'var(--aura-oat)' : 'var(--aura-tile)',
+          border: '1px solid var(--aura-line)',
+          color: 'var(--aura-ink)',
+          fontWeight: 500,
           fontSize: '0.8125rem',
           cursor: 'pointer',
           transition: 'all 180ms ease',
@@ -160,14 +160,14 @@ export function LanguageSelector() {
         }}
         title="Select Language / भाषा चुनें"
       >
-        <Globe size={15} color="#25D366" />
+        <Globe size={15} color="var(--aura-accent)" />
         <span>{selectedLang.nativeName}</span>
         <ChevronDown
           size={14}
           style={{
             transform: isOpen ? 'rotate(180deg)' : 'none',
             transition: 'transform 200ms ease',
-            color: 'var(--ink-soft)',
+            color: 'var(--aura-muted)',
           }}
         />
       </button>

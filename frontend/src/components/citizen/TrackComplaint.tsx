@@ -89,85 +89,128 @@ export function TrackComplaint() {
 
   return (
     <div
-      className="card"
       style={{
-        background: '#fff',
-        border: '1px solid var(--border)',
-        borderRadius: 20,
+        background: 'var(--pastel-mint)',
+        border: '1px solid var(--aura-line)',
+        borderRadius: 24,
+        padding: '1.35rem',
+        boxShadow: 'var(--shadow-aura)',
+        position: 'relative',
       }}
     >
-      <div style={{ marginBottom: '1rem' }}>
-        <div className="eyebrow" style={{ marginBottom: '0.25rem' }}>
-          <span className="eyebrow-dot" />
-          <span>Status Tracker</span>
+      {/* Vending / Ticket Dispenser Top Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: '1rem' }}>
+        <div>
+          <span className="aura-mono" style={{ color: 'var(--aura-accent)', fontSize: '0.74rem' }}>
+            Ticket dispenser · Docket tracker
+          </span>
+          <h2
+            style={{
+              fontFamily: 'var(--font-body)',
+              fontWeight: 500,
+              fontSize: '1.25rem',
+              color: 'var(--aura-ink)',
+              marginTop: 4,
+            }}
+          >
+            Dispense &amp; track a complaint
+          </h2>
+          <p style={{ fontSize: '0.84rem', color: 'var(--aura-muted)', margin: 0, marginTop: '0.25rem' }}>
+            Insert your tracking ID (e.g. JS-12345) into the slot to dispense your live ward ticket.
+          </p>
         </div>
-        <h2
+        <span
+          className="aura-mono"
           style={{
-            fontFamily: 'var(--font-display)',
-            fontWeight: 600,
-            fontSize: '1.25rem',
-            color: 'var(--ink)',
-            marginTop: 0,
+            background: 'var(--pastel-mint-pill)',
+            border: '1px solid var(--aura-line)',
+            padding: '4px 10px',
+            borderRadius: 999,
+            fontSize: '0.7rem',
+            color: 'var(--aura-ink)',
+            flexShrink: 0,
           }}
         >
-          Track &amp; Support a Complaint
-        </h2>
-        <p style={{ fontSize: '0.85rem', color: 'var(--ink-soft)', margin: 0, marginTop: '0.25rem' }}>
-          Enter a tracking ID (e.g. JS-12345) to check status, or upvote if you have the same issue.
-        </p>
+          SLOT READY
+        </span>
       </div>
 
-      {/* Search form */}
-      <form onSubmit={handleSearch} style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+      {/* Tactile Vending Slot Form */}
+      <form
+        onSubmit={handleSearch}
+        style={{
+          display: 'flex',
+          gap: '0.5rem',
+          marginBottom: '0.85rem',
+          padding: 6,
+          borderRadius: 'var(--radius-pill)',
+          background: 'var(--aura-tile)',
+          border: '1.5px solid var(--aura-line-strong)',
+        }}
+      >
         <div style={{ position: 'relative', flex: 1 }}>
           <input
             id="tracking-id-input"
             type="text"
             value={trackingId}
             onChange={(e) => setTrackingId(e.target.value)}
-            placeholder="e.g. JS-12345"
+            placeholder="Insert ID e.g. JS-12345"
             style={{
               width: '100%',
-              padding: '0.65rem 0.875rem 0.65rem 2.5rem',
-              border: '1.5px solid var(--border)',
+              padding: '0.6rem 0.875rem 0.6rem 2.4rem',
+              border: 'none',
               borderRadius: 'var(--radius-pill)',
-              fontFamily: 'var(--font-body)',
-              fontSize: '0.9375rem',
-              color: 'var(--ink)',
-              background: '#fff',
+              fontFamily: 'var(--font-mono)',
+              fontSize: '0.9rem',
+              color: 'var(--aura-ink)',
+              background: 'var(--aura-tile)',
               outline: 'none',
-              transition: 'border-color 150ms ease, box-shadow 150ms ease',
-            }}
-            onFocus={(e) => {
-              e.target.style.borderColor = 'var(--moss)';
-              e.target.style.boxShadow = '0 0 0 3px rgba(111,191,115,0.25)';
-            }}
-            onBlur={(e) => {
-              e.target.style.borderColor = 'var(--border)';
-              e.target.style.boxShadow = 'none';
             }}
           />
           <Search
-            size={16}
+            size={15}
             style={{
               position: 'absolute',
               left: '0.875rem',
               top: '50%',
               transform: 'translateY(-50%)',
-              color: 'var(--ink-soft)',
+              color: 'var(--aura-accent)',
               pointerEvents: 'none',
             }}
           />
         </div>
         <button
           type="submit"
-          className="btn-primary"
           disabled={loading || !trackingId.trim()}
-          style={{ flexShrink: 0, padding: '0.65rem 1.25rem', borderRadius: 'var(--radius-pill)' }}
+          style={{
+            flexShrink: 0,
+            padding: '0.6rem 1.25rem',
+            borderRadius: 'var(--radius-pill)',
+            background: 'var(--aura-accent)',
+            color: '#FFFFFF',
+            border: 'none',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.82rem',
+            fontWeight: 500,
+            cursor: loading || !trackingId.trim() ? 'not-allowed' : 'pointer',
+          }}
         >
-          {loading ? <Loader2 size={15} style={{ animation: 'spin 0.8s linear infinite' }} /> : 'Track'}
+          {loading ? <Loader2 size={15} style={{ animation: 'spin 0.8s linear infinite' }} /> : 'Dispense →'}
         </button>
       </form>
+
+      {/* Mechanical Ticket Dispenser Chute Slot */}
+      <div
+        aria-hidden="true"
+        style={{
+          height: 10,
+          borderRadius: 999,
+          background: 'var(--aura-ink)',
+          opacity: 0.85,
+          marginBottom: complaint ? 0 : 4,
+          boxShadow: 'inset 0 3px 6px rgba(0,0,0,0.45)',
+        }}
+      />
 
       {/* Error */}
       {error && (

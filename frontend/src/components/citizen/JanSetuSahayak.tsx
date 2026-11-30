@@ -141,8 +141,8 @@ export function JanSetuSahayak() {
       <div
         style={{
           position: 'fixed',
-          bottom: '1.5rem',
-          right: '1.5rem',
+          bottom: 'max(1rem, env(safe-area-inset-bottom))',
+          right: 'max(1rem, env(safe-area-inset-right))',
           zIndex: 9990,
           display: 'flex',
           flexDirection: 'column',
@@ -153,21 +153,20 @@ export function JanSetuSahayak() {
         {!isOpen && (
           <div
             style={{
-              background: '#FFFFFF',
-              color: '#123524',
-              padding: '0.4rem 0.85rem',
+              background: 'var(--aura-cream)',
+              color: 'var(--aura-ink)',
+              padding: '0.45rem 0.9rem',
               borderRadius: 100,
               fontSize: '0.76rem',
-              fontWeight: 800,
-              boxShadow: '0 6px 20px rgba(0, 0, 0, 0.12)',
-              border: '1px solid rgba(18, 53, 36, 0.12)',
+              fontWeight: 600,
+              boxShadow: 'var(--shadow-aura)',
+              border: '1px solid var(--aura-line)',
               display: 'flex',
               alignItems: 'center',
-              gap: 5,
-              animation: 'bounce 2s infinite',
+              gap: 6,
             }}
           >
-            <Sparkles size={13} color="#25D366" /> Ask JanSetu Sahayak
+            <Sparkles size={13} style={{ color: 'var(--aura-accent)' }} /> Ask JanSetu Sahayak
           </div>
         )}
 
@@ -181,32 +180,32 @@ export function JanSetuSahayak() {
             width: 58,
             height: 58,
             borderRadius: '50%',
-            background: 'linear-gradient(135deg, #123524 0%, #1F3A24 50%, #25D366 100%)',
-            border: '2px solid #FFFFFF',
-            color: '#FFFFFF',
+            background: 'var(--aura-accent)',
+            border: '2px solid var(--aura-paper)',
+            color: 'var(--aura-paper)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             cursor: 'pointer',
-            boxShadow: '0 8px 25px rgba(18, 53, 36, 0.45)',
+            boxShadow: '0 10px 28px rgba(26, 24, 22, 0.22)',
             transition: 'transform 200ms ease',
             position: 'relative',
           }}
           onMouseEnter={(e) => ((e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.08)')}
           onMouseLeave={(e) => ((e.currentTarget as HTMLButtonElement).style.transform = 'scale(1)')}
         >
-          {isOpen ? <X size={26} /> : <Bot size={28} />}
+          {isOpen ? <X size={24} /> : <Bot size={26} />}
           <span
             style={{
               position: 'absolute',
               top: 2,
               right: 2,
-              width: 13,
-              height: 13,
+              width: 12,
+              height: 12,
               borderRadius: '50%',
-              background: '#25D366',
-              border: '2px solid #FFFFFF',
-              boxShadow: '0 0 8px #25D366',
+              background: '#4ADE80',
+              border: '2px solid var(--aura-paper)',
+              boxShadow: '0 0 8px rgba(74, 222, 128, 0.7)',
             }}
           />
         </button>
@@ -219,64 +218,71 @@ export function JanSetuSahayak() {
           aria-label="JanSetu AI Civic Assistant"
           style={{
             position: 'fixed',
-            bottom: '5.5rem',
-            right: '1.5rem',
+            bottom: '5.25rem',
+            right: 'max(1rem, env(safe-area-inset-right))',
             width: 'min(420px, calc(100vw - 2rem))',
-            height: 'min(560px, calc(100vh - 7rem))',
-            background: '#FFFFFF',
-            borderRadius: 24,
-            border: '1px solid rgba(18, 53, 36, 0.15)',
-            boxShadow: '0 20px 50px rgba(18, 53, 36, 0.25)',
+            height: 'min(540px, calc(100dvh - 6.75rem))',
+            background: 'var(--aura-paper)',
+            color: 'var(--aura-ink)',
+            borderRadius: 26,
+            border: '1px solid var(--aura-line)',
+            boxShadow: '0 24px 60px rgba(26, 24, 22, 0.2)',
             zIndex: 9991,
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
           }}
         >
-          {/* Header */}
+          {/* Editorial Pastel Header */}
           <div
             style={{
-              background: 'linear-gradient(135deg, #123524 0%, #1F3A24 60%, #2E6B3E 100%)',
-              padding: '1rem 1.25rem',
-              color: '#FFFFFF',
+              background: 'linear-gradient(135deg, var(--aura-cream) 0%, var(--aura-blush) 55%, var(--pastel-lavender, var(--aura-mist)) 100%)',
+              padding: '1rem 1.2rem',
+              color: 'var(--aura-ink)',
+              borderBottom: '1px solid var(--aura-line)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
               <div
                 style={{
-                  width: 36,
-                  height: 36,
+                  width: 38,
+                  height: 38,
                   borderRadius: 12,
-                  background: 'linear-gradient(135deg, #25D366 0%, #6FBF73 100%)',
+                  background: 'var(--aura-accent)',
+                  color: 'var(--aura-paper)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  boxShadow: '0 2px 10px rgba(37, 211, 102, 0.4)',
+                  boxShadow: '0 4px 12px rgba(201, 72, 44, 0.22)',
                 }}
               >
-                <Bot size={20} color="#123524" />
+                <Bot size={20} />
               </div>
               <div>
-                <div style={{ fontWeight: 800, fontSize: '1rem', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-                  JanSetu Sahayak <span style={{ fontSize: '0.68rem', color: '#25D366' }}>AI</span>
+                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 400, fontSize: '1.22rem', letterSpacing: '-0.02em', lineHeight: 1.05 }}>
+                  JanSetu Sahayak{' '}
+                  <span className="aura-mono" style={{ fontSize: '0.66rem', color: 'var(--aura-accent)', fontWeight: 600 }}>
+                    AI
+                  </span>
                 </div>
-                <div style={{ fontSize: '0.7rem', color: '#C9EAC7', marginTop: 2, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#25D366' }} /> Online Citizen Copilot
+                <div className="aura-mono" style={{ fontSize: '0.68rem', color: 'var(--aura-muted)', marginTop: 3, display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22C55E' }} /> Online Citizen Copilot
                 </div>
               </div>
             </div>
 
             <button
               onClick={() => setIsOpen(false)}
+              aria-label="Close JanSetu Sahayak"
               style={{
-                background: 'rgba(255, 255, 255, 0.15)',
-                border: 'none',
-                color: '#FFFFFF',
-                width: 28,
-                height: 28,
+                background: 'var(--aura-paper)',
+                border: '1px solid var(--aura-line)',
+                color: 'var(--aura-ink)',
+                width: 30,
+                height: 30,
                 borderRadius: '50%',
                 display: 'flex',
                 alignItems: 'center',
@@ -284,18 +290,18 @@ export function JanSetuSahayak() {
                 cursor: 'pointer',
               }}
             >
-              <X size={16} />
+              <X size={15} />
             </button>
           </div>
 
           {/* Quick Prompts Chips */}
           <div
             style={{
-              background: '#F8FAFC',
+              background: 'var(--aura-cream)',
               padding: '0.6rem 0.85rem',
-              borderBottom: '1px solid #E2E8F0',
+              borderBottom: '1px solid var(--aura-line)',
               display: 'flex',
-              gap: '0.4rem',
+              gap: '0.45rem',
               overflowX: 'auto',
             }}
           >
@@ -309,13 +315,13 @@ export function JanSetuSahayak() {
                 key={idx}
                 onClick={() => handleSend(chip)}
                 style={{
-                  background: '#FFFFFF',
-                  border: '1px solid #CBD5E1',
+                  background: 'var(--aura-paper)',
+                  border: '1px solid var(--aura-line)',
                   borderRadius: 100,
-                  padding: '0.25rem 0.65rem',
+                  padding: '0.3rem 0.72rem',
                   fontSize: '0.72rem',
-                  fontWeight: 650,
-                  color: '#334155',
+                  fontWeight: 500,
+                  color: 'var(--aura-ink)',
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
                 }}
@@ -334,7 +340,7 @@ export function JanSetuSahayak() {
               display: 'flex',
               flexDirection: 'column',
               gap: '0.85rem',
-              background: '#FFFFFF',
+              background: 'var(--aura-paper)',
             }}
           >
             {messages.map((m) => {
@@ -352,12 +358,13 @@ export function JanSetuSahayak() {
                 >
                   <div
                     style={{
-                      background: isUser ? '#123524' : '#F1F5F9',
-                      color: isUser ? '#FFFFFF' : '#1E293B',
+                      background: isUser ? 'var(--aura-ink)' : 'var(--aura-cream)',
+                      color: isUser ? 'var(--aura-paper)' : 'var(--aura-ink)',
+                      border: isUser ? 'none' : '1px solid var(--aura-line)',
                       padding: '0.75rem 1rem',
                       borderRadius: isUser ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
-                      fontSize: '0.84rem',
-                      lineHeight: 1.5,
+                      fontSize: '0.85rem',
+                      lineHeight: 1.55,
                       whiteSpace: 'pre-wrap',
                       boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
                     }}
@@ -376,13 +383,13 @@ export function JanSetuSahayak() {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: '0.4rem',
-                            padding: '0.4rem 0.85rem',
+                            padding: '0.42rem 0.88rem',
                             borderRadius: 100,
-                            background: '#25D366',
-                            color: '#123524',
+                            background: 'var(--aura-accent)',
+                            color: 'var(--aura-paper)',
                             border: 'none',
                             fontSize: '0.75rem',
-                            fontWeight: 800,
+                            fontWeight: 600,
                             cursor: 'pointer',
                           }}
                         >
@@ -391,7 +398,7 @@ export function JanSetuSahayak() {
                       </div>
                     )}
                   </div>
-                  <span style={{ fontSize: '0.65rem', color: '#94A3B8', marginTop: 3, marginInline: 4 }}>
+                  <span className="aura-mono" style={{ fontSize: '0.64rem', color: 'var(--aura-muted)', marginTop: 4, marginInline: 4 }}>
                     {m.timestamp}
                   </span>
                 </div>
@@ -402,14 +409,15 @@ export function JanSetuSahayak() {
               <div
                 style={{
                   alignSelf: 'flex-start',
-                  background: '#F1F5F9',
+                  background: 'var(--aura-sage)',
+                  border: '1px solid var(--aura-line)',
                   padding: '0.65rem 0.95rem',
                   borderRadius: 16,
                   display: 'flex',
                   alignItems: 'center',
                   gap: 6,
                   fontSize: '0.78rem',
-                  color: '#64748B',
+                  color: 'var(--aura-ink)',
                 }}
               >
                 <Loader2 size={14} className="spin-anim" /> JanSetu Sahayak is searching…
@@ -426,8 +434,8 @@ export function JanSetuSahayak() {
             }}
             style={{
               padding: '0.75rem',
-              borderTop: '1px solid #E2E8F0',
-              background: '#F8FAFC',
+              borderTop: '1px solid var(--aura-line)',
+              background: 'var(--aura-cream)',
               display: 'flex',
               alignItems: 'center',
               gap: '0.5rem',
@@ -442,11 +450,12 @@ export function JanSetuSahayak() {
                 flex: 1,
                 padding: '0.65rem 0.95rem',
                 borderRadius: 100,
-                border: '1.5px solid #CBD5E1',
+                border: '1px solid var(--aura-line)',
                 fontSize: '0.84rem',
                 fontFamily: 'var(--font-body)',
+                color: 'var(--aura-ink)',
                 outline: 'none',
-                background: '#FFFFFF',
+                background: 'var(--aura-paper)',
               }}
             />
             <button
@@ -456,8 +465,8 @@ export function JanSetuSahayak() {
                 width: 38,
                 height: 38,
                 borderRadius: '50%',
-                background: input.trim() ? '#123524' : '#E2E8F0',
-                color: input.trim() ? '#FFFFFF' : '#94A3B8',
+                background: input.trim() ? 'var(--aura-accent)' : 'var(--aura-sage)',
+                color: input.trim() ? 'var(--aura-paper)' : 'var(--aura-muted)',
                 border: 'none',
                 display: 'flex',
                 alignItems: 'center',

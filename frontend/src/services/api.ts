@@ -65,6 +65,9 @@ export const resetDemo = (): Promise<ResetDemoResponse> =>
 export const synthesizeTTS = (body: TTSRequest): Promise<TTSResponse> =>
   publicClient.post<TTSResponse>('/api/v1/tts/synthesize', body).then((r) => r.data);
 
+export const synthesizeTTSAudio = (body: TTSRequest): Promise<Blob> =>
+  publicClient.post('/api/v1/tts/audio', body, { responseType: 'blob' }).then((r) => r.data);
+
 // ── Upvote ───────────────────────────────────────────────────
 export const upvoteComplaint = (trackingId: string): Promise<Complaint> =>
   publicClient.post<Complaint>(`/api/complaints/${trackingId}/upvote`).then((r) => r.data);

@@ -1154,6 +1154,7 @@ export function FAQAccordion({
         return (
           <motion.div
             key={item.q}
+            layout="position"
             onMouseEnter={() => setOpenIdx(idx)}
             onMouseLeave={() => setOpenIdx(null)}
             animate={
@@ -1161,11 +1162,14 @@ export function FAQAccordion({
                 ? undefined
                 : {
                     rotate: isOpen ? 0 : rot,
-                    y: isOpen ? -4 : 0,
-                    scale: isOpen ? 1.015 : 1,
+                    y: isOpen ? -3 : 0,
                   }
             }
-            transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            transition={{
+              layout: { duration: 0.42, ease: [0.22, 1, 0.36, 1] },
+              duration: 0.38,
+              ease: [0.22, 1, 0.36, 1],
+            }}
             style={{
               position: 'relative',
               background: TICKET_TINT_BG[tints[idx % tints.length]],
@@ -1176,6 +1180,7 @@ export function FAQAccordion({
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
+              transition: 'border-color 260ms ease, box-shadow 320ms ease',
             }}
           >
             {/* Cute Terracotta Push Pin at Top Center */}
@@ -1264,53 +1269,33 @@ export function FAQAccordion({
               </svg>
             </button>
 
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  id={panelId}
-                  initial={reducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={reducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  transition={{ duration: 0.34, ease: AURA_EASE.expoOut }}
-                  style={{ overflow: 'hidden' }}
+            {/* Smooth 60fps CSS grid-template-rows expand (no blur/span lag) */}
+            <div
+              id={panelId}
+              style={{
+                display: 'grid',
+                gridTemplateRows: isOpen ? '1fr' : '0fr',
+                opacity: isOpen ? 1 : 0,
+                transition: reducedMotion
+                  ? 'none'
+                  : 'grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease',
+              }}
+            >
+              <div style={{ overflow: 'hidden' }}>
+                <p
+                  className="aura-body"
+                  style={{
+                    marginTop: 12,
+                    fontSize: '0.94rem',
+                    color: 'var(--aura-ink)',
+                    transform: isOpen ? 'translateY(0)' : 'translateY(-4px)',
+                    transition: reducedMotion ? 'none' : 'transform 360ms cubic-bezier(0.22, 1, 0.36, 1)',
+                  }}
                 >
-                  <motion.p
-                    className="aura-body"
-                    initial={reducedMotion ? undefined : 'hidden'}
-                    animate="visible"
-                    variants={{
-                      hidden: {},
-                      visible: {
-                        transition: { staggerChildren: 0.022, delayChildren: 0.06 },
-                      },
-                    }}
-                    style={{ marginTop: 12, fontSize: '0.94rem', color: 'var(--aura-ink)' }}
-                  >
-                    {item.a.split(' ').map((word, wIdx) => (
-                      <motion.span
-                        key={`${wIdx}-${word}`}
-                        variants={
-                          reducedMotion
-                            ? undefined
-                            : {
-                                hidden: { opacity: 0, y: 6, filter: 'blur(3px)' },
-                                visible: {
-                                  opacity: 1,
-                                  y: 0,
-                                  filter: 'blur(0px)',
-                                  transition: { duration: 0.28, ease: AURA_EASE.expoOut },
-                                },
-                              }
-                        }
-                        style={{ display: 'inline-block', marginRight: '0.28em' }}
-                      >
-                        {word}
-                      </motion.span>
-                    ))}
-                  </motion.p>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                  {item.a}
+                </p>
+              </div>
+            </div>
           </motion.div>
         );
       })}

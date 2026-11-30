@@ -141,20 +141,21 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
   return (
     <div
       style={{
-        background: '#FFFFFF',
-        borderRadius: 28,
-        border: '1px solid rgba(18, 53, 36, 0.12)',
-        boxShadow: '0 16px 45px rgba(18, 53, 36, 0.08), 0 2px 10px rgba(0, 0, 0, 0.02)',
+        background: 'var(--aura-tile)',
+        borderRadius: 24,
+        border: '1px solid var(--aura-line)',
+        boxShadow: 'var(--shadow-aura)',
         position: 'relative',
         overflow: 'hidden',
       }}
     >
-      {/* ── Top Chat Header Bar ───────────────────────────────── */}
+      {/* ── Top Ledger Header Bar (Pastel Sky) ───────────────────────────────── */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #123524 0%, #1F3A24 50%, #2E6B3E 100%)',
-          padding: '1.25rem 1.6rem',
-          color: '#FFFFFF',
+          background: 'var(--pastel-sky)',
+          padding: '1.25rem 1.5rem',
+          color: 'var(--aura-ink)',
+          borderBottom: '1px dashed var(--aura-line-strong)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -162,72 +163,70 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
           gap: '0.85rem',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-          {/* AI Avatar with Pulse Indicator */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem' }}>
+          {/* Tactile Clay Emblem */}
           <div style={{ position: 'relative' }}>
             <div
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: 14,
-                background: 'linear-gradient(135deg, #25D366 0%, #6FBF73 100%)',
+                width: 46,
+                height: 46,
+                borderRadius: 15,
+                background: 'var(--aura-tile)',
+                border: '1px solid var(--aura-line-strong)',
+                boxShadow: 'var(--shadow-aura)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 14px rgba(37, 211, 102, 0.4)',
               }}
             >
-              <Bot size={24} color="#123524" />
+              <Bot size={22} color="var(--aura-accent)" />
             </div>
             <span
               style={{
                 position: 'absolute',
                 bottom: -2,
                 right: -2,
-                width: 12,
-                height: 12,
+                width: 11,
+                height: 11,
                 borderRadius: '50%',
-                background: '#25D366',
-                border: '2px solid #123524',
-                boxShadow: '0 0 8px #25D366',
+                background: 'var(--aura-accent)',
+                border: '2px solid var(--aura-tile)',
               }}
             />
           </div>
 
           <div>
-            <div style={{ fontWeight: 800, fontSize: '1.15rem', color: '#FFFFFF', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              JanSetu AI Civic Assistant
+            <div style={{ fontWeight: 600, fontSize: '1.16rem', color: 'var(--aura-ink)', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+              JanSetu Civic Intake
               <span
+                className="aura-mono"
                 style={{
-                  fontSize: '0.65rem',
-                  fontWeight: 800,
-                  background: 'rgba(37, 211, 102, 0.25)',
-                  color: '#C9EAC7',
-                  border: '1px solid rgba(37, 211, 102, 0.4)',
-                  padding: '0.12rem 0.55rem',
+                  fontSize: '0.68rem',
+                  background: 'var(--aura-accent)',
+                  color: '#FFFFFF',
+                  padding: '0.16rem 0.6rem',
                   borderRadius: 100,
-                  textTransform: 'uppercase',
                 }}
               >
-                LIVE CHAT
+                LIVE
               </span>
             </div>
-            <div style={{ fontSize: '0.78rem', color: 'rgba(201, 234, 199, 0.88)', marginTop: 2 }}>
-              Speak or type in your language — AI automatically categorizes & routes your issue.
+            <div style={{ fontSize: '0.82rem', color: 'var(--aura-muted)', marginTop: 2 }}>
+              Speak or type in 22 Indian languages — AI parses ward &amp; urgency.
             </div>
           </div>
         </div>
 
         {/* Top Channel Pill */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-          <span style={{ fontSize: '0.72rem', fontWeight: 700, background: 'rgba(255, 255, 255, 0.12)', color: '#FFFFFF', padding: '0.3rem 0.7rem', borderRadius: 100, border: '1px solid rgba(255,255,255,0.2)', backdropFilter: 'blur(4px)' }}>
-            💬 Multilingual Chat
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+          <span className="aura-mono" style={{ fontSize: '0.72rem', background: 'var(--pastel-sky-pill)', color: 'var(--aura-ink)', padding: '0.32rem 0.75rem', borderRadius: 100, border: '1px solid var(--aura-line)' }}>
+            22 Dialects · Voice + Text
           </span>
         </div>
       </div>
 
       {/* ── Chat Body & Conversation Thread ─────────────────────────── */}
-      <div style={{ padding: '1.5rem 1.6rem', display: 'flex', flexDirection: 'column', gap: '1.25rem', background: '#F8FAFC' }}>
+      <div style={{ padding: '1.4rem', display: 'flex', flexDirection: 'column', gap: '1.15rem', background: 'var(--aura-paper)' }}>
         
         {/* AI Assistant Opening Message Bubble */}
         <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
@@ -236,26 +235,25 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
               width: 34,
               height: 34,
               borderRadius: 12,
-              background: 'linear-gradient(135deg, #123524 0%, #2E6B3E 100%)',
-              color: '#FFFFFF',
+              background: 'var(--aura-oat)',
+              border: '1px solid var(--aura-line)',
+              color: 'var(--aura-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               flexShrink: 0,
-              boxShadow: '0 4px 12px rgba(18, 53, 36, 0.2)',
             }}
           >
-            <Sparkles size={17} color="#25D366" />
+            <Sparkles size={16} color="var(--aura-accent)" />
           </div>
 
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--aura-tile)',
               borderRadius: '4px 20px 20px 20px',
-              padding: '1rem 1.25rem',
-              border: '1px solid rgba(18, 53, 36, 0.1)',
-              boxShadow: '0 4px 16px rgba(0, 0, 0, 0.03)',
-              maxWidth: '90%',
+              padding: '0.95rem 1.15rem',
+              border: '1px solid var(--aura-line)',
+              maxWidth: '92%',
             }}
           >
             <div style={{ fontWeight: 750, fontSize: '0.85rem', color: '#123524', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -351,34 +349,34 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
         )}
 
         {/* Language Selection Chips Bar */}
-        <div style={{ marginLeft: '2.75rem' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#475569', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
-            <Globe size={13} color="#25D366" /> Preferred Language:
+        <div>
+          <div className="aura-mono" style={{ fontSize: '0.75rem', color: 'var(--aura-muted)', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
+            <Globe size={13} color="var(--aura-accent)" /> Preferred language
           </div>
           <LanguageChips value={language} onChange={setLanguage} />
         </div>
 
         {/* ── Interactive Horizontal Chat Input Bar ──────────────────── */}
-        <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.5rem' }}>
+        <form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '0.25rem' }}>
           <div
             style={{
-              background: '#FFFFFF',
-              borderRadius: 24,
-              border: `2px solid ${isListening ? '#DC2626' : text.length > 0 ? '#123524' : 'rgba(18, 53, 36, 0.18)'}`,
-              padding: '0.65rem 0.85rem 0.65rem 1.1rem',
-              boxShadow: text.length > 0 ? '0 8px 24px rgba(18, 53, 36, 0.12)' : '0 4px 16px rgba(0, 0, 0, 0.04)',
+              background: 'var(--aura-tile)',
+              borderRadius: 20,
+              border: `1.5px solid ${isListening ? '#DC2626' : text.length > 0 ? 'var(--aura-accent)' : 'var(--aura-line-strong)'}`,
+              padding: '0.75rem 0.9rem 0.75rem 1.1rem',
+              boxShadow: 'var(--shadow-aura)',
               transition: 'all 200ms ease',
             }}
           >
             <textarea
               id="complaint-text"
-              rows={3}
+              rows={4}
               value={text}
               onChange={(e) => {
                 setText(e.target.value);
                 setUsedVoice(false);
               }}
-              placeholder="Type your complaint here, or tap the Mic button to speak in Hindi/English/local language…"
+              placeholder="Write or dictate your neighbourhood issue in Hindi, Marathi, Tamil, English, or any local dialect…"
               required
               minLength={10}
               maxLength={2000}
@@ -386,16 +384,20 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
                 width: '100%',
                 border: 'none',
                 background: 'transparent',
+                backgroundImage:
+                  'repeating-linear-gradient(transparent, transparent 27px, var(--aura-line) 28px)',
                 outline: 'none',
                 fontFamily: 'var(--font-body)',
-                fontSize: '0.9375rem',
-                color: '#1E293B',
+                fontSize: '0.96rem',
+                lineHeight: '28px',
+                color: 'var(--aura-ink)',
                 resize: 'none',
+                paddingTop: 2,
               }}
             />
 
             {/* Input Action Controls Toolbar */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid #F1F5F9', paddingTop: '0.5rem', marginTop: '0.35rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--aura-line)', paddingTop: '0.6rem', marginTop: '0.35rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
                 {/* Voice Mic Button */}
                 <button
@@ -405,15 +407,14 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '0.4rem',
-                    padding: '0.4rem 0.9rem',
+                    padding: '0.45rem 0.95rem',
                     borderRadius: 100,
-                    background: isListening ? '#DC2626' : 'linear-gradient(135deg, #F0862E 0%, #D97706 100%)',
+                    background: isListening ? '#DC2626' : 'var(--aura-accent)',
                     border: 'none',
                     color: '#FFFFFF',
-                    fontWeight: 700,
-                    fontSize: '0.78rem',
+                    fontWeight: 500,
+                    fontSize: '0.8rem',
                     cursor: 'pointer',
-                    boxShadow: isListening ? '0 0 0 3px rgba(220, 38, 38, 0.25)' : '0 3px 12px rgba(240, 134, 46, 0.35)',
                     transition: 'all 180ms ease',
                   }}
                 >
@@ -428,14 +429,14 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
                   )}
                 </button>
 
-                <span style={{ fontSize: '0.75rem', color: '#64748B', fontWeight: 500 }}>
-                  {usedVoice ? '🎙️ Speech Transcribed' : '✍️ Text Input'}
+                <span className="aura-mono" style={{ fontSize: '0.74rem', color: 'var(--aura-muted)' }}>
+                  {usedVoice ? 'Speech transcribed' : 'Text or voice'}
                 </span>
               </div>
 
               {/* Chat Send Button */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <span style={{ fontSize: '0.72rem', color: '#94A3B8', fontWeight: 600 }}>{text.length}/2000</span>
+                <span className="aura-mono" style={{ fontSize: '0.72rem', color: 'var(--aura-muted)' }}>{text.length}/2000</span>
 
                 <button
                   type="submit"
@@ -447,13 +448,12 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
                     gap: '0.45rem',
                     padding: '0.55rem 1.25rem',
                     borderRadius: 100,
-                    background: isReady ? 'linear-gradient(135deg, #123524 0%, #2E6B3E 100%)' : '#E2E8F0',
-                    color: isReady ? '#FFFFFF' : '#94A3B8',
-                    border: 'none',
-                    fontWeight: 800,
-                    fontSize: '0.84rem',
+                    background: isReady ? 'var(--aura-ink)' : 'var(--aura-oat)',
+                    color: isReady ? 'var(--aura-paper)' : 'var(--aura-muted)',
+                    border: '1px solid var(--aura-line)',
+                    fontWeight: 500,
+                    fontSize: '0.86rem',
                     cursor: isReady ? 'pointer' : 'not-allowed',
-                    boxShadow: isReady ? '0 4px 16px rgba(18, 53, 36, 0.3)' : 'none',
                     transition: 'all 200ms ease',
                   }}
                 >
@@ -463,7 +463,7 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
                     </>
                   ) : (
                     <>
-                      Send <Send size={14} />
+                      Dispatch <Send size={14} />
                     </>
                   )}
                 </button>
@@ -475,9 +475,9 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
           <div
             style={{
               padding: '0.75rem 1.1rem',
-              background: '#F0FDF4',
-              borderRadius: 18,
-              border: '1px solid #DCFCE7',
+              background: 'var(--aura-sage)',
+              borderRadius: 16,
+              border: '1px solid var(--aura-line)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
@@ -486,19 +486,19 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <MessageCircle size={18} color="#25D366" />
-              <span style={{ fontSize: '0.8125rem', color: '#14532D', fontWeight: 600 }}>
-                WhatsApp Bot Available: <b>+91 88000 01915</b>
+              <MessageCircle size={17} color="var(--aura-accent)" />
+              <span style={{ fontSize: '0.82rem', color: 'var(--aura-ink)', fontWeight: 500 }}>
+                WhatsApp intake: <b>+91 88000 01915</b>
               </span>
             </div>
             <a
               href="https://wa.me/918800001915?text=Hi%20JanSetu%20I%20want%20to%20file%20a%20complaint"
               target="_blank"
               rel="noopener noreferrer"
+              className="aura-mono"
               style={{
                 fontSize: '0.78rem',
-                fontWeight: 750,
-                color: '#25D366',
+                color: 'var(--aura-accent)',
                 textDecoration: 'none',
               }}
             >

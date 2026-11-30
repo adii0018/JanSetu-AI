@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Loader2,
   Mic,
@@ -45,6 +46,15 @@ const QUICK_PROMPTS = [
   { label: 'Drainage overflow', text: 'Drainage overflow near market area', Icon: Trash2, color: '#15803D' },
 ];
 
+const ANIMATED_PLACEHOLDERS = [
+  'Describe your issue in Hindi, English, Marathi, Tamil, or any dialect…',
+  '“Gali 4 mein 3 din se paani nahi aa raha hai…” (Hindi)',
+  '“Potholes near school gate causing traffic…” (English)',
+  '“माझ्या वॉर्डात रस्त्यावरचा दिवा बंद आहे…” (Marathi)',
+  '“தெருவிளக்கு எரியவில்லை, சரிசெய்யவும்…” (Tamil)',
+  '“બજાર પાસે ગટર ઉભરાઈ રહી છે…” (Gujarati)',
+];
+
 export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
   const { user } = useAuth();
   const [language, setLanguage] = useState('Hindi + English');
@@ -53,8 +63,17 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
   const [submitting, setSubmitting] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [focused, setFocused] = useState(false);
+  const [placeholderIdx, setPlaceholderIdx] = useState(0);
   const [recognitionInstance, setRecognitionInstance] = useState<any>(null);
   const [submittedTicket, setSubmittedTicket] = useState<Complaint | null>(null);
+
+  useEffect(() => {
+    if (text.length > 0) return;
+    const timer = window.setInterval(() => {
+      setPlaceholderIdx((prev) => (prev + 1) % ANIMATED_PLACEHOLDERS.length);
+    }, 2800);
+    return () => window.clearInterval(timer);
+  }, [text.length]);
 
   useEffect(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -195,38 +214,74 @@ export function ComplaintForm({ onConsoleUpdate }: ComplaintFormProps) {
             transition: 'border-color 180ms ease, box-shadow 200ms ease',
           }}
         >
-          <textarea
-            id="complaint-text"
-            rows={3}
-            value={text}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            onChange={(e) => {
-              setText(e.target.value);
-              setUsedVoice(false);
-            }}
-            onKeyDown={(e) => {
-              if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && isReady) {
-                e.preventDefault();
-                handleSubmit();
-              }
-            }}
-            placeholder="Describe your issue in Hindi, English, Marathi, Tamil, or any dialect…"
-            required
-            minLength={10}
-            maxLength={2000}
-            style={{
-              width: '100%',
-              border: 'none',
-              background: 'transparent',
-              outline: 'none',
-              fontFamily: 'var(--font-body)',
-              fontSize: '1rem',
-              lineHeight: 1.6,
-              color: 'var(--aura-ink)',
-              resize: 'none',
-            }}
-          />
+          <div style={{ position: 'relative' }}>
+            {text.length === 0 && (
+              <div
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  pointerEvents: 'none',
+                  overflow: 'hidden',
+                  fontFamily: 'var(--font-body)',
+                  fontSize: '1rem',
+                  lineHeight: 1.6,
+                  color: 'var(--aura-muted)',
+                  opacity: 0.72,
+                }}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={placeholderIdx}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+                    style={{ display: 'block' }}
+                  >
+                    {ANIMATED_PLACEHOLDERS[placeholderIdx]}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+            )}
+
+            <textarea
+              id="complaint-text"
+              rows={3}
+              value={text}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              onChange={(e) => {
+                setText(e.target.value);
+                setUsedVoice(false);
+              }}
+              onKeyDown={(e) => {
+                if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && isReady) {
+                  e.preventDefault();
+                  handleSubmit();
+                }
+              }}
+              aria-label="Describe your civic issue"
+              required
+              minLength={10}
+              maxLength={2000}
+              style={{
+                position: 'relative',
+                zIndex: 1,
+                width: '100%',
+                border: 'none',
+                background: 'transparent',
+                outline: 'none',
+                fontFamily: 'var(--font-body)',
+                fontSize: '1rem',
+                lineHeight: 1.6,
+                color: 'var(--aura-ink)',
+                resize: 'none',
+              }}
+            />
+          </div>
 
           {/* Bottom Composer Action Bar */}
           <div

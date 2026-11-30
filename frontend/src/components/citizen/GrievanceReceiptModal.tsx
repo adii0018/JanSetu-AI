@@ -1,7 +1,11 @@
-import React from 'react';
-import { Printer, Share2, Copy, Check, ShieldCheck, Calendar } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Printer, Share2, Copy, Check, X, Calendar, MapPin } from 'lucide-react';
 import type { Complaint } from '../../services/types';
 import { playClick } from '../../utils/sounds';
+import { WashiTape, RegistrationMarks } from '../../aura/components/visuals/PaperCraftPrimitives';
+import { BrandMark } from '../../aura/components/nav/AuraNavbar';
+import { AURA_SPRING } from '../../aura/motion';
 
 interface GrievanceReceiptModalProps {
   complaint: Complaint | null;
@@ -12,13 +16,23 @@ interface GrievanceReceiptModalProps {
 
 const DEPARTMENT_ROUTING: Record<string, string> = {
   'Water Supply': 'Municipal Jal Board & Drainage Division',
-  'Road': 'Public Works Department (PWD) — Infrastructure Cell',
-  'Electricity': 'State Electricity Distribution Board (Urban Grid)',
-  'Sanitation': 'Municipal Solid Waste & Swachhata Mission',
-  'Health': 'Chief Medical Health Officer (CMHO) — Public Health',
-  'Education': 'District Education & School Welfare Board',
-  'Other': 'Central Citizen Redressal & Civic Affairs Cell',
+  Road: 'Public Works Department (PWD) — Infrastructure Cell',
+  Electricity: 'State Electricity Distribution Board (Urban Grid)',
+  Sanitation: 'Municipal Solid Waste & Swachhata Mission',
+  Health: 'Chief Medical Health Officer (CMHO) — Public Health',
+  Education: 'District Education & School Welfare Board',
+  Other: 'Central Citizen Redressal & Civic Affairs Cell',
 };
+
+/** Generates deterministic barcode bar widths from the tracking ID */
+function buildBarcodeBars(seed: string): number[] {
+  const bars: number[] = [];
+  for (let i = 0; i < 28; i++) {
+    const code = seed.charCodeAt(i % seed.length) || 65;
+    bars.push(((code + i * 7) % 3) + 1);
+  }
+  return bars;
+}
 
 export function GrievanceReceiptModal({
   complaint,
@@ -26,7 +40,8 @@ export function GrievanceReceiptModal({
   onClose,
   wardName,
 }: GrievanceReceiptModalProps) {
-  const [copied, setCopied] = React.useState(false);
+  const [copied, setCopied] = useState(false);
+  const [stampKey, setStampKey] = useState(0);
 
   if (!isOpen || !complaint) return null;
 
@@ -38,6 +53,8 @@ export function GrievanceReceiptModal({
         timeStyle: 'short',
       })
     : new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+
+  const bars = buildBarcodeBars(complaint.tracking_id || 'JS-00000');
 
   const handlePrint = () => {
     playClick();
@@ -53,7 +70,7 @@ export function GrievanceReceiptModal({
 
   const handleWhatsAppShare = () => {
     playClick();
-    const message = `*JanSetu AI Grievance Acknowledgment*\nTracking ID: ${complaint.tracking_id}\nCategory: ${complaint.category}\nWard: ${displayWard}\nStatus: ${complaint.status.toUpperCase()}\nTrack online: ${window.location.origin}/?track=${complaint.tracking_id}`;
+    const message = `*JanSetu Civic Ledger Receipt*\nTracking ID: ${complaint.tracking_id}\nCategory: ${complaint.category}\nWard: ${displayWard}\nStatus: ${complaint.status.toUpperCase()}\nTrack online: ${window.location.origin}/?track=${complaint.tracking_id}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank');
   };
 
@@ -61,381 +78,399 @@ export function GrievanceReceiptModal({
     <div
       role="dialog"
       aria-modal="true"
+      aria-label="Printable Civic Grievance Receipt"
+      className="aura-receipt-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
         zIndex: 9999,
-        background: 'rgba(15, 23, 42, 0.65)',
-        backdropFilter: 'blur(6px)',
+        background: 'rgba(10, 10, 11, 0.72)',
+        backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        padding: '1rem',
+        padding: '1.25rem',
         overflowY: 'auto',
       }}
       onClick={onClose}
     >
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={AURA_SPRING.soft}
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: '#FFFFFF',
-          borderRadius: 24,
+          position: 'relative',
           maxWidth: 620,
           width: '100%',
-          boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.3)',
-          border: '1px solid rgba(18, 53, 36, 0.15)',
+          background: '#FFFFFF',
+          color: '#1F2D26',
+          borderRadius: 4,
+          boxShadow: '0 28px 64px -16px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(31, 45, 38, 0.14)',
+          border: '1px solid rgba(31, 45, 38, 0.14)',
           overflow: 'hidden',
-          display: 'flex',
-          flexDirection: 'column',
-          position: 'relative',
         }}
       >
-        {/* Printable Area */}
-        <div id="jansetu-printable-receipt" style={{ padding: '2rem' }}>
-          {/* Official Header */}
+        <WashiTape rotate={-2} width={86} style={{ position: 'absolute', top: -11, left: '50%', translate: '-50% 0', zIndex: 10 }} />
+
+        {/* Crushed / Crumpled White Paper Texture + Diagonal Crease Folds Overlay */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            pointerEvents: 'none',
+            zIndex: 2,
+            backgroundImage: [
+              'linear-gradient(128deg, transparent 22%, rgba(31,45,38,0.035) 22.4%, rgba(255,255,255,0.6) 23%, transparent 24%)',
+              'linear-gradient(38deg, transparent 58%, rgba(31,45,38,0.03) 58.3%, rgba(255,255,255,0.5) 59%, transparent 60%)',
+              'linear-gradient(164deg, transparent 74%, rgba(31,45,38,0.03) 74.3%, transparent 75.5%)',
+              'radial-gradient(circle at 18% 28%, rgba(239,231,219,0.35), transparent 45%)',
+              'radial-gradient(circle at 82% 72%, rgba(239,231,219,0.28), transparent 42%)',
+            ].join(', '),
+          }}
+        >
+          <svg width="100%" height="100%" style={{ opacity: 0.22, mixBlendMode: 'multiply' }}>
+            <filter id="aura-crushed-paper">
+              <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="5" seed="7" result="noise" />
+              <feDiffuseLighting in="noise" lightingColor="#FFFFFF" surfaceScale="2.4">
+                <feDistantLight azimuth="45" elevation="58" />
+              </feDiffuseLighting>
+            </filter>
+            <rect width="100%" height="100%" filter="url(#aura-crushed-paper)" />
+          </svg>
+        </div>
+
+        {/* Folded Dog-Ear Paper Corner */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            width: 32,
+            height: 32,
+            background: 'linear-gradient(225deg, rgba(10,10,11,0.18) 50%, #F1EDE5 50%)',
+            boxShadow: '-2px 2px 6px rgba(31,45,38,0.12)',
+            zIndex: 5,
+            pointerEvents: 'none',
+          }}
+        />
+
+        {/* Top Perforated White Paper Edge */}
+        <svg aria-hidden="true" viewBox="0 0 600 12" preserveAspectRatio="none" style={{ width: '100%', height: 10, display: 'block', position: 'relative', zIndex: 3 }}>
+          <path
+            d="M0,12 L0,6 Q10,0 20,6 T40,6 T60,6 T80,6 T100,6 T120,6 T140,6 T160,6 T180,6 T200,6 T220,6 T240,6 T260,6 T280,6 T300,6 T320,6 T340,6 T360,6 T380,6 T400,6 T420,6 T440,6 T460,6 T480,6 T500,6 T520,6 T540,6 T560,6 T580,6 T600,6 L600,12 Z"
+            fill="#F5F3EE"
+          />
+        </svg>
+
+        {/* Printable Receipt Sheet */}
+        <div
+          id="jansetu-printable-receipt"
+          style={{
+            position: 'relative',
+            zIndex: 3,
+            padding: 'clamp(22px, 3vw, 34px)',
+            background: 'transparent',
+          }}
+        >
+          <RegistrationMarks color="rgba(31, 45, 38, 0.22)" />
+
+          {/* Header */}
           <div
             style={{
               display: 'flex',
-              alignItems: 'center',
+              alignItems: 'flex-start',
               justifyContent: 'space-between',
-              borderBottom: '2px solid #123524',
-              paddingBottom: '1.25rem',
-              gap: '1rem',
+              gap: 16,
+              paddingBottom: 18,
+              borderBottom: '1.5px solid #1F2D26',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-              <div
-                style={{
-                  width: 46,
-                  height: 46,
-                  borderRadius: 14,
-                  background: 'linear-gradient(135deg, #123524 0%, #2E6B3E 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(18, 53, 36, 0.25)',
-                }}
-              >
-                <ShieldCheck size={26} color="#6FBF73" />
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <BrandMark size={40} />
               <div>
-                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.35rem', color: '#123524', letterSpacing: '-0.02em', lineHeight: 1.1 }}>
-                  JanSetu <span style={{ color: '#25D366' }}>AI</span>
+                <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.65rem', lineHeight: 1, color: '#1F2D26' }}>
+                  JanSetu <span style={{ fontStyle: 'italic', color: '#C9482C' }}>Civic Ledger</span>
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#64748B', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 3 }}>
-                  Digital Public Infrastructure (DPI) • Official Grievance Slip
+                <div className="aura-mono" style={{ fontSize: '0.72rem', color: '#586056', marginTop: 4 }}>
+                  Official Grievance Acknowledgment Slip
                 </div>
+              </div>
+            </div>
+
+            {/* Interactive Rubber Ink Stamp */}
+            <motion.button
+              key={stampKey}
+              type="button"
+              onClick={() => {
+                playClick();
+                setStampKey((k) => k + 1);
+              }}
+              initial={{ scale: 1.25, opacity: 0.7 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={AURA_SPRING.snappy}
+              title="Tap to re-stamp"
+              style={{
+                border: '2px solid #C9482C',
+                color: '#C9482C',
+                background: 'rgba(201, 72, 44, 0.06)',
+                padding: '6px 12px',
+                borderRadius: 6,
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.72rem',
+                fontWeight: 600,
+                letterSpacing: '0.06em',
+                rotate: '-5deg',
+                cursor: 'pointer',
+                textAlign: 'center',
+              }}
+            >
+              <div>VERIFIED • WARD LEDGER</div>
+              <div style={{ fontSize: '0.62rem', opacity: 0.85 }}>{complaint.status.toUpperCase()}</div>
+            </motion.button>
+          </div>
+
+          {/* Docket ID + Timestamp Row */}
+          <div
+            style={{
+              marginTop: 18,
+              padding: '14px 16px',
+              background: '#EFE7DB',
+              border: '1px solid rgba(31, 45, 38, 0.14)',
+              borderRadius: 12,
+              display: 'flex',
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+            }}
+          >
+            <div>
+              <div className="aura-mono" style={{ fontSize: '0.7rem', color: '#586056' }}>
+                Docket Tracking ID
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 2 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '1.35rem', fontWeight: 600, color: '#1F2D26' }}>
+                  {complaint.tracking_id}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyId}
+                  className="no-print"
+                  aria-label="Copy tracking ID"
+                  style={{
+                    border: '1px solid rgba(31,45,38,0.18)',
+                    background: '#FFFFFF',
+                    borderRadius: 999,
+                    padding: '4px 10px',
+                    fontFamily: 'var(--font-mono)',
+                    fontSize: '0.72rem',
+                    color: copied ? '#C9482C' : '#1F2D26',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {copied ? <Check size={12} /> : <Copy size={12} />}
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
               </div>
             </div>
 
             <div style={{ textAlign: 'right' }}>
-              <span
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 800,
-                  background: '#ECFDF5',
-                  color: '#059669',
-                  border: '1px solid #A7F3D0',
-                  padding: '0.2rem 0.65rem',
-                  borderRadius: 100,
-                  textTransform: 'uppercase',
-                }}
-              >
-                ✓ AI VERIFIED &amp; LOGGED
-              </span>
-              <div style={{ fontSize: '0.72rem', color: '#94A3B8', marginTop: 4, fontFamily: 'var(--font-mono)' }}>
-                Doc No: {complaint.id}
+              <div className="aura-mono" style={{ fontSize: '0.7rem', color: '#586056', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+                <Calendar size={12} /> Filed on
+              </div>
+              <div className="aura-mono" style={{ fontSize: '0.8rem', color: '#1F2D26', marginTop: 2 }}>
+                {formattedDate}
               </div>
             </div>
           </div>
 
-          {/* Tracking ID Hero Box */}
+          {/* Structured Metadata Grid */}
           <div
             style={{
-              margin: '1.5rem 0',
-              padding: '1.2rem',
-              background: '#F8FAFC',
-              borderRadius: 16,
-              border: '1.5px dashed rgba(18, 53, 36, 0.2)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: '1rem',
+              marginTop: 18,
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+              gap: 14,
+              paddingBottom: 18,
+              borderBottom: '1.5px dashed rgba(31, 45, 38, 0.22)',
             }}
           >
             <div>
-              <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                Official Tracking ID
-              </div>
-              <div
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '1.5rem',
-                  fontWeight: 800,
-                  color: '#123524',
-                  letterSpacing: '0.04em',
-                  marginTop: 2,
-                }}
-              >
-                {complaint.tracking_id}
+              <div className="aura-mono" style={{ fontSize: '0.7rem', color: '#586056' }}>Ward &amp; Constituency</div>
+              <div style={{ fontWeight: 500, fontSize: '0.96rem', marginTop: 3, display: 'flex', alignItems: 'center', gap: 5 }}>
+                <MapPin size={14} color="#C9482C" /> {displayWard}
               </div>
             </div>
-
-            {/* Simulated QR Code / Security Hologram */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <div
-                style={{
-                  width: 58,
-                  height: 58,
-                  border: '2px solid #123524',
-                  borderRadius: 8,
-                  background: '#FFFFFF',
-                  padding: 4,
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(5, 1fr)',
-                  gridTemplateRows: 'repeat(5, 1fr)',
-                  gap: 2,
-                }}
-                title="JanSetu Authenticity Hash"
-              >
-                {/* Visual QR Pattern Simulation */}
-                <div style={{ background: '#123524', gridArea: '1 / 1 / 3 / 3' }} />
-                <div style={{ background: '#123524', gridArea: '1 / 4 / 3 / 6' }} />
-                <div style={{ background: '#123524', gridArea: '4 / 1 / 6 / 3' }} />
-                <div style={{ background: '#25D366', gridArea: '3 / 3 / 4 / 4' }} />
-                <div style={{ background: '#123524', gridArea: '4 / 4 / 5 / 5' }} />
-                <div style={{ background: '#123524', gridArea: '5 / 5 / 6 / 6' }} />
+            <div>
+              <div className="aura-mono" style={{ fontSize: '0.7rem', color: '#586056' }}>Category &amp; Urgency</div>
+              <div style={{ fontWeight: 500, fontSize: '0.96rem', marginTop: 3 }}>
+                {complaint.category} · <span style={{ color: '#C9482C' }}>{complaint.urgency}/100</span>
               </div>
-              <div style={{ fontSize: '0.65rem', color: '#64748B', lineHeight: 1.3 }}>
-                Scan to verify<br />
-                <b>Digital Public Seal</b>
-              </div>
+            </div>
+            <div style={{ gridColumn: '1 / -1' }}>
+              <div className="aura-mono" style={{ fontSize: '0.7rem', color: '#586056' }}>Routed Municipal Department</div>
+              <div style={{ fontWeight: 500, fontSize: '0.94rem', marginTop: 3 }}>{department}</div>
             </div>
           </div>
 
-          {/* Grievance Details Grid */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '1rem',
-              fontSize: '0.85rem',
-            }}
-          >
-            <div style={{ padding: '0.75rem 1rem', background: '#F1F5F9', borderRadius: 12 }}>
-              <div style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 600 }}>Category</div>
-              <div style={{ fontWeight: 800, color: '#0F172A', marginTop: 2 }}>{complaint.category}</div>
-            </div>
-
-            <div style={{ padding: '0.75rem 1rem', background: '#F1F5F9', borderRadius: 12 }}>
-              <div style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 600 }}>Ward / Region</div>
-              <div style={{ fontWeight: 800, color: '#0F172A', marginTop: 2 }}>{displayWard}</div>
-            </div>
-
-            <div style={{ padding: '0.75rem 1rem', background: '#F1F5F9', borderRadius: 12 }}>
-              <div style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 600 }}>Urgency Severity</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: 2 }}>
-                <span
-                  style={{
-                    fontWeight: 800,
-                    color: complaint.urgency >= 75 ? '#DC2626' : complaint.urgency >= 50 ? '#D97706' : '#16A34A',
-                  }}
-                >
-                  {complaint.urgency} / 100
-                </span>
-                <span style={{ fontSize: '0.72rem', color: '#64748B' }}>
-                  ({complaint.urgency >= 75 ? 'Critical Emergency' : complaint.urgency >= 50 ? 'Moderate' : 'Standard'})
-                </span>
-              </div>
-            </div>
-
-            <div style={{ padding: '0.75rem 1rem', background: '#F1F5F9', borderRadius: 12 }}>
-              <div style={{ fontSize: '0.7rem', color: '#64748B', fontWeight: 600 }}>Current Status</div>
-              <div style={{ fontWeight: 800, color: '#123524', marginTop: 2, textTransform: 'capitalize' }}>
-                {complaint.status.replace('_', ' ')}
-              </div>
-            </div>
-          </div>
-
-          {/* Assigned Department */}
-          <div
-            style={{
-              marginTop: '1rem',
-              padding: '0.85rem 1rem',
-              background: '#EFF9EE',
-              borderRadius: 14,
-              border: '1px solid #C9EAC7',
-            }}
-          >
-            <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#1F3A24', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              🏛️ Dispatched Municipal Agency
-            </div>
-            <div style={{ fontWeight: 800, color: '#16241A', fontSize: '0.9rem', marginTop: 2 }}>
-              {department}
-            </div>
-          </div>
-
-          {/* Complaint Description Snippet */}
-          <div style={{ marginTop: '1rem' }}>
-            <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#64748B', marginBottom: 4 }}>
-              CITIZEN STATEMENT RECORD:
+          {/* Ruled Paper Citizen Statement */}
+          <div style={{ marginTop: 18 }}>
+            <div className="aura-mono" style={{ fontSize: '0.7rem', color: '#586056', marginBottom: 6 }}>
+              Recorded Citizen Statement
             </div>
             <div
               style={{
-                padding: '0.75rem 1rem',
                 background: '#FFFFFF',
+                border: '1px solid rgba(31, 45, 38, 0.14)',
                 borderRadius: 12,
-                border: '1px solid #E2E8F0',
-                fontSize: '0.84rem',
-                color: '#334155',
-                lineHeight: 1.5,
-                maxHeight: 110,
-                overflowY: 'auto',
-                fontStyle: 'italic',
+                padding: '14px 16px',
+                fontSize: '0.94rem',
+                lineHeight: 1.65,
+                color: '#1F2D26',
+                backgroundImage:
+                  'repeating-linear-gradient(transparent, transparent 26px, rgba(31, 45, 38, 0.06) 27px)',
               }}
             >
-              "{complaint.raw_text}"
+              “{complaint.raw_text}”
             </div>
           </div>
 
-          {/* Footer Metadata & Time */}
+          {/* Deterministic Barcode + Ledger Sign-off */}
           <div
             style={{
-              marginTop: '1.5rem',
-              paddingTop: '1rem',
-              borderTop: '1px solid #E2E8F0',
+              marginTop: 20,
+              paddingTop: 16,
+              borderTop: '1.5px dashed rgba(31, 45, 38, 0.22)',
               display: 'flex',
+              flexWrap: 'wrap',
               alignItems: 'center',
               justifyContent: 'space-between',
-              fontSize: '0.72rem',
-              color: '#94A3B8',
-              flexWrap: 'wrap',
-              gap: '0.5rem',
+              gap: 14,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-              <Calendar size={13} />
-              <span>Filing Timestamp: {formattedDate}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2, height: 28 }} aria-hidden="true">
+                {bars.map((w, i) => (
+                  <span
+                    key={i}
+                    style={{
+                      width: w,
+                      height: i % 5 === 0 ? 28 : 22,
+                      background: '#1F2D26',
+                      display: 'inline-block',
+                    }}
+                  />
+                ))}
+              </div>
+              <span className="aura-mono" style={{ fontSize: '0.72rem', color: '#586056' }}>
+                DIGITAL PUBLIC INFRASTRUCTURE
+              </span>
             </div>
-            <div>Channel: {complaint.channel?.toUpperCase() || 'WEB AI'}</div>
+
+            <div className="aura-hand" style={{ fontSize: '1.3rem', color: '#C9482C' }}>
+              Stitched &amp; Verified by JanSetu AI
+            </div>
           </div>
         </div>
 
-        {/* Action Buttons Toolbar (Hidden when printing) */}
+        {/* Action Toolbar (hidden when printing) */}
         <div
           className="no-print"
           style={{
-            padding: '1rem 1.75rem',
-            background: '#F8FAFC',
-            borderTop: '1px solid #E2E8F0',
+            background: '#EFE7DB',
+            borderTop: '1px solid rgba(31, 45, 38, 0.14)',
+            padding: '14px 22px',
             display: 'flex',
+            flexWrap: 'wrap',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '0.75rem',
-            flexWrap: 'wrap',
+            gap: 10,
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             <button
+              type="button"
               onClick={handlePrint}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.45rem',
-                padding: '0.6rem 1.15rem',
-                borderRadius: 100,
-                background: '#123524',
-                color: '#FFFFFF',
+                gap: 7,
+                padding: '9px 18px',
+                borderRadius: 999,
+                background: '#1F2D26',
+                color: '#FDFBF6',
                 border: 'none',
-                fontWeight: 700,
-                fontSize: '0.84rem',
+                fontWeight: 500,
+                fontSize: '0.86rem',
                 cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(18, 53, 36, 0.25)',
               }}
             >
               <Printer size={15} /> Print / Save PDF
             </button>
 
             <button
-              onClick={handleCopyId}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.6rem 1rem',
-                borderRadius: 100,
-                background: '#FFFFFF',
-                color: '#123524',
-                border: '1.5px solid #CBD5E1',
-                fontWeight: 650,
-                fontSize: '0.84rem',
-                cursor: 'pointer',
-              }}
-            >
-              {copied ? <Check size={14} color="#16A34A" /> : <Copy size={14} />}
-              {copied ? 'Copied!' : 'Copy ID'}
-            </button>
-
-            <button
+              type="button"
               onClick={handleWhatsAppShare}
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.6rem 1rem',
-                borderRadius: 100,
-                background: '#DCFCE7',
-                color: '#166534',
-                border: '1px solid #86EFAC',
-                fontWeight: 700,
-                fontSize: '0.84rem',
+                gap: 7,
+                padding: '9px 16px',
+                borderRadius: 999,
+                background: '#FFFFFF',
+                color: '#1F2D26',
+                border: '1px solid rgba(31, 45, 38, 0.18)',
+                fontWeight: 500,
+                fontSize: '0.86rem',
                 cursor: 'pointer',
               }}
             >
-              <Share2 size={14} /> WhatsApp
+              <Share2 size={15} color="#C9482C" /> Share WhatsApp
             </button>
           </div>
 
           <button
+            type="button"
             onClick={onClose}
             style={{
-              padding: '0.5rem 1rem',
-              borderRadius: 100,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '8px 14px',
+              borderRadius: 999,
               background: 'transparent',
-              color: '#64748B',
-              border: 'none',
-              fontWeight: 600,
+              color: '#586056',
+              border: '1px solid rgba(31, 45, 38, 0.18)',
               fontSize: '0.84rem',
               cursor: 'pointer',
             }}
           >
-            Close
+            <X size={14} /> Close
           </button>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Print CSS Styles */}
       <style>{`
         @media print {
-          body * {
-            visibility: hidden !important;
-          }
+          body * { visibility: hidden !important; }
           #jansetu-printable-receipt, #jansetu-printable-receipt * {
             visibility: visible !important;
           }
           #jansetu-printable-receipt {
-            position: absolute !important;
+            position: fixed !important;
             left: 0 !important;
             top: 0 !important;
             width: 100% !important;
-            padding: 20px !important;
-            box-shadow: none !important;
-            border: none !important;
+            padding: 24px !important;
+            background: #FFFFFF !important;
           }
-          .no-print {
-            display: none !important;
-          }
+          .no-print { display: none !important; }
         }
       `}</style>
     </div>

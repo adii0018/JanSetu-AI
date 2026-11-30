@@ -1,23 +1,9 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+import * as maplibregl from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
 import type { MapWard, GeoCluster } from '../../services/types';
-import { ErrorState, Skeleton } from '../ui/ErrorState';
-import {
-  Layers,
-  Compass,
-  Zap,
-  Flame,
-  MapPin,
-  Sparkles,
-  Search,
-  Moon,
-  Sun,
-  Globe,
-  X,
-  Filter,
-  CheckCircle2,
-  AlertTriangle,
-  RotateCcw,
-} from 'lucide-react';
+import { Skeleton } from '../ui/ErrorState';
+import { Search, RotateCcw, MapPin, X, Compass, Navigation } from 'lucide-react';
 import { playTick } from '../../utils/sounds';
 
 interface HotspotMapProps {
@@ -28,723 +14,603 @@ interface HotspotMapProps {
   onRetry: () => void;
 }
 
-const CITY_PRESETS: { label: string; city: string; center?: [number, number]; zoom?: number }[] = [
-  { label: 'All India 🇮🇳', city: 'ALL' },
-  { label: 'Indore', city: 'Indore', center: [22.7196, 75.8577], zoom: 12 },
-  { label: 'Delhi NCR', city: 'Delhi', center: [28.6315, 77.2167], zoom: 11 },
-  { label: 'Mumbai', city: 'Mumbai', center: [19.076, 72.8777], zoom: 11 },
-  { label: 'Bengaluru', city: 'Bengaluru', center: [12.9716, 77.5946], zoom: 11 },
-  { label: 'Lucknow', city: 'Lucknow', center: [26.8467, 80.9462], zoom: 12 },
-  { label: 'Hyderabad', city: 'Hyderabad', center: [17.385, 78.4867], zoom: 12 },
-  { label: 'Jaipur', city: 'Jaipur', center: [26.9124, 75.7873], zoom: 12 },
-  { label: 'Kolkata', city: 'Kolkata', center: [22.5726, 88.3639], zoom: 12 },
-  { label: 'Pune', city: 'Pune', center: [18.5204, 73.8567], zoom: 12 },
-  { label: 'Ahmedabad', city: 'Ahmedabad', center: [23.0225, 72.5714], zoom: 12 },
+const CITY_PRESETS: { label: string; city: string; center: [number, number]; zoom: number }[] = [
+  { label: 'All India', city: 'ALL', center: [78.9629, 22.5937], zoom: 4.3 },
+  { label: 'Indore', city: 'Indore', center: [75.8577, 22.7196], zoom: 11.6 },
+  { label: 'Delhi NCR', city: 'Delhi', center: [77.2167, 28.6315], zoom: 10.8 },
+  { label: 'Mumbai', city: 'Mumbai', center: [72.8777, 19.076], zoom: 11.2 },
+  { label: 'Bengaluru', city: 'Bengaluru', center: [77.5946, 12.9716], zoom: 11.2 },
+  { label: 'Lucknow', city: 'Lucknow', center: [80.9462, 26.8467], zoom: 11.5 },
+  { label: 'Hyderabad', city: 'Hyderabad', center: [78.4867, 17.385], zoom: 11.5 },
+  { label: 'Jaipur', city: 'Jaipur', center: [75.7873, 26.9124], zoom: 11.5 },
+  { label: 'Kolkata', city: 'Kolkata', center: [88.3639, 22.5726], zoom: 11.5 },
+  { label: 'Pune', city: 'Pune', center: [73.8567, 18.5204], zoom: 11.5 },
 ];
 
-type MapStyleKey = 'voyager' | 'dark' | 'satellite';
+type MapDesignMode = 'jansetu-paper' | 'osm-classic';
 
-const TILE_LAYERS: Record<MapStyleKey, { url: string; subdomains: string; maxZoom: number }> = {
-  voyager: {
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    subdomains: 'abcd',
-    maxZoom: 19,
-  },
-  dark: {
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    subdomains: 'abcd',
-    maxZoom: 19,
-  },
-  satellite: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    subdomains: '',
-    maxZoom: 18,
-  },
-};
-
-function urgencyColor(urgency: number): string {
-  if (urgency >= 75) return '#EF4444'; // Critical - Crimson Red
-  if (urgency >= 50) return '#F59E0B'; // Medium - Amber Orange
-  return '#10B981'; // Low - Emerald Green
+function buildOsmStyle(mode: MapDesignMode): maplibregl.StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      osm: {
+        type: 'raster',
+        tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
+        tileSize: 256,
+        attribution: '© OpenStreetMap contributors · MapLibre GL',
+      },
+    },
+    layers: [
+      {
+        id: 'osm-base',
+        type: 'raster',
+        source: 'osm',
+        paint:
+          mode === 'jansetu-paper'
+            ? {
+                'raster-saturation': -0.45,
+                'raster-brightness-min': 0.08,
+                'raster-contrast': -0.06,
+                'raster-hue-rotate': 8,
+              }
+            : {},
+      },
+    ],
+  };
 }
 
-function bubbleRadius(count: number, maxCount: number): number {
-  if (maxCount === 0) return 14;
-  const min = 14;
-  const max = 38;
-  return min + (count / maxCount) * (max - min);
+function urgencyColor(urgency: number): string {
+  if (urgency >= 75) return '#C9482C'; // Critical - Terracotta Clay
+  if (urgency >= 50) return '#D9822B'; // Medium - Warm Amber
+  return '#2E5A44'; // Normal - Deep Forest
+}
+
+function buildBoundaryGeoJson(wards: MapWard[], clusters: GeoCluster[]) {
+  const features: Array<{
+    type: 'Feature';
+    properties: Record<string, unknown>;
+    geometry: { type: 'Polygon'; coordinates: [number, number][][] };
+  }> = [];
+
+  const makeHex = (lng: number, lat: number, radiusDeg: number, props: Record<string, unknown>) => {
+    const coords: [number, number][] = [];
+    for (let i = 0; i <= 6; i++) {
+      const angle = (Math.PI / 3) * i;
+      coords.push([lng + radiusDeg * Math.cos(angle), lat + radiusDeg * 0.85 * Math.sin(angle)]);
+    }
+    features.push({
+      type: 'Feature',
+      properties: props,
+      geometry: { type: 'Polygon', coordinates: [coords] },
+    });
+  };
+
+  wards.forEach((w) => {
+    if (w.lat && w.lng) {
+      makeHex(w.lng, w.lat, 0.032, {
+        name: w.name,
+        urgency: w.avg_urgency,
+        color: urgencyColor(w.avg_urgency),
+      });
+    }
+  });
+
+  clusters.forEach((c, idx) => {
+    if (c.center_lat && c.center_lng) {
+      makeHex(c.center_lng, c.center_lat, 0.048, {
+        name: `Cluster ${idx + 1}`,
+        urgency: c.avg_urgency,
+        color: '#C9482C',
+      });
+    }
+  });
+
+  return { type: 'FeatureCollection' as const, features };
+}
+
+function buildPointsGeoJson(wards: MapWard[]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: wards
+      .filter((w) => w.lat && w.lng)
+      .map((w) => ({
+        type: 'Feature' as const,
+        properties: {
+          id: w.id,
+          name: w.name,
+          complaint_count: w.complaint_count,
+          avg_urgency: w.avg_urgency,
+          color: urgencyColor(w.avg_urgency),
+          radius: w.avg_urgency >= 75 ? 11 : w.avg_urgency >= 50 ? 9 : 7.5,
+        },
+        geometry: {
+          type: 'Point' as const,
+          coordinates: [w.lng, w.lat],
+        },
+      })),
+  };
 }
 
 export function HotspotMap({ data, geoClusters = [], loading, error, onRetry }: HotspotMapProps) {
-  const mapRef = useRef<HTMLDivElement>(null);
-  const leafletMap = useRef<any>(null);
-  const tileLayerRef = useRef<any>(null);
-  const markersRef = useRef<any[]>([]);
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const popupRef = useRef<maplibregl.Popup | null>(null);
+  const isFirstStyleRef = useRef(true);
+  const styleReadyRef = useRef(false);
+  const wardsRef = useRef<MapWard[]>(data);
+  wardsRef.current = data;
 
   const [selectedCity, setSelectedCity] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [urgencyFilter, setUrgencyFilter] = useState<'ALL' | 'CRITICAL' | 'MEDIUM' | 'LOW'>('ALL');
-  const [mapStyle, setMapStyle] = useState<MapStyleKey>('voyager');
-  const [selectedWardDetails, setSelectedWardDetails] = useState<MapWard | null>(null);
+  const [mapDesign, setMapDesign] = useState<MapDesignMode>('jansetu-paper');
+  const [selectedWard, setSelectedWard] = useState<MapWard | null>(null);
+
+  const filteredWards = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return data.filter((w) => {
+      if (q) {
+        if (!w.name.toLowerCase().includes(q)) return false;
+      } else if (selectedCity !== 'ALL') {
+        if (!w.name.toLowerCase().includes(selectedCity.toLowerCase())) return false;
+      }
+      if (urgencyFilter === 'CRITICAL' && w.avg_urgency < 75) return false;
+      if (urgencyFilter === 'MEDIUM' && (w.avg_urgency < 50 || w.avg_urgency >= 75)) return false;
+      if (urgencyFilter === 'LOW' && w.avg_urgency >= 50) return false;
+      return true;
+    });
+  }, [data, selectedCity, searchQuery, urgencyFilter]);
 
   const criticalCount = data.filter((w) => w.avg_urgency >= 75).length;
-  const mediumCount = data.filter((w) => w.avg_urgency >= 50 && w.avg_urgency < 75).length;
-  const lowCount = data.filter((w) => w.avg_urgency < 50).length;
 
-  // Filtered wards based on search and urgency chip
-  const filteredWards = data.filter((ward) => {
-    const matchesSearch = searchQuery === '' || ward.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesUrgency =
-      urgencyFilter === 'ALL' ||
-      (urgencyFilter === 'CRITICAL' && ward.avg_urgency >= 75) ||
-      (urgencyFilter === 'MEDIUM' && ward.avg_urgency >= 50 && ward.avg_urgency < 75) ||
-      (urgencyFilter === 'LOW' && ward.avg_urgency < 50);
+  const syncSourceAndLayers = useCallback(
+    (map: maplibregl.Map, wards: MapWard[], clusters: GeoCluster[]) => {
+      if (!styleReadyRef.current) return;
+      const boundaryGeo = buildBoundaryGeoJson(wards, clusters);
+      const pointsGeo = buildPointsGeoJson(wards);
 
-    return matchesSearch && matchesUrgency;
-  });
-
-  // Handle Tile Layer Switch dynamically
-  useEffect(() => {
-    if (tileLayerRef.current && leafletMap.current) {
-      const config = TILE_LAYERS[mapStyle];
-      tileLayerRef.current.setUrl(config.url);
-    }
-  }, [mapStyle]);
-
-  // Main Leaflet Map Initialization and Layer updates
-  useEffect(() => {
-    if (loading || error || data.length === 0) return;
-
-    let isMounted = true;
-
-    import('leaflet').then((L) => {
-      if (!isMounted || !mapRef.current) return;
-
-      // Fix default marker icon assets
-      delete (L.Icon.Default.prototype as any)._getIconUrl;
-      L.Icon.Default.mergeOptions({
-        iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-        iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-        shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-      });
-
-      // Safely destroy previous map instance
-      if (leafletMap.current) {
-        leafletMap.current.remove();
-        leafletMap.current = null;
-        markersRef.current = [];
+      const boundarySrc = map.getSource('ward-boundaries') as maplibregl.GeoJSONSource | undefined;
+      if (boundarySrc) {
+        boundarySrc.setData(boundaryGeo);
+      } else {
+        map.addSource('ward-boundaries', { type: 'geojson', data: boundaryGeo });
+        map.addLayer({
+          id: 'ward-boundaries-fill',
+          type: 'fill',
+          source: 'ward-boundaries',
+          paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.16 },
+        });
+        map.addLayer({
+          id: 'ward-boundaries-outline',
+          type: 'line',
+          source: 'ward-boundaries',
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': 1.5,
+            'line-dasharray': [3, 3],
+            'line-opacity': 0.75,
+          },
+        });
       }
 
-      // Initialize map instance
-      const map = L.map(mapRef.current, {
-        zoomControl: false,
-        scrollWheelZoom: false,
-        attributionControl: false,
-      });
-
-      leafletMap.current = map;
-
-      // Zoom Control
-      L.control.zoom({ position: 'topleft' }).addTo(map);
-
-      // Tile Layer
-      const config = TILE_LAYERS[mapStyle];
-      const tileLayer = L.tileLayer(config.url, {
-        maxZoom: config.maxZoom,
-        subdomains: config.subdomains,
-      }).addTo(map);
-      tileLayerRef.current = tileLayer;
-
-      // Render DBSCAN AI Hotspot Density Overlays
-      geoClusters.forEach((cluster) => {
-        if (cluster.center_lat && cluster.center_lng) {
-          L.circle([cluster.center_lat, cluster.center_lng], {
-            radius: 4000,
-            color: '#EF4444',
-            fillColor: '#EF4444',
-            fillOpacity: 0.15,
-            weight: 2,
-            dashArray: '6, 6',
-          })
-            .bindTooltip(
-              `<div style="font-family:var(--font-body),sans-serif;font-weight:700;font-size:0.8rem;color:#991B1B;background:#FEE2E2;padding:4px 10px;border-radius:12px;border:1px solid #FCA5A5;box-shadow:0 4px 12px rgba(239,68,68,0.2)">🔥 ${cluster.name} (${cluster.total_wards} Wards Cluster)</div>`,
-              { permanent: false, direction: 'center' }
-            )
-            .addTo(map);
-        }
-      });
-
-      // Render Filtered Ward Markers
-      const maxCount = Math.max(...data.map((w) => w.complaint_count), 1);
-      const latLngList: [number, number][] = [];
-
-      filteredWards.forEach((ward) => {
-        if (ward.lat && ward.lng) {
-          latLngList.push([ward.lat, ward.lng]);
-          const radius = bubbleRadius(ward.complaint_count, maxCount);
-          const color = urgencyColor(ward.avg_urgency);
-          const isCritical = ward.avg_urgency >= 75;
-
-          // Outer glowing aura circle for high urgency
-          if (isCritical) {
-            L.circleMarker([ward.lat, ward.lng], {
-              radius: radius + 8,
-              fillColor: '#EF4444',
-              fillOpacity: 0.25,
-              color: 'transparent',
-              weight: 0,
-            }).addTo(map);
-          }
-
-          const circle = L.circleMarker([ward.lat, ward.lng], {
-            radius,
-            fillColor: color,
-            fillOpacity: 0.88,
-            color: '#FFFFFF',
-            weight: 3,
-            className: isCritical ? 'pulse-marker' : '',
-          });
-
-          const urgencyBadge =
-            ward.avg_urgency >= 75
-              ? '<span style="background:#FEE2E2;color:#991B1B;border:1px solid #FCA5A5;padding:2px 8px;border-radius:10px;font-size:0.72rem;font-weight:800">🚨 CRITICAL</span>'
-              : ward.avg_urgency >= 50
-              ? '<span style="background:#FEF3C7;color:#92400E;border:1px solid #FCD34D;padding:2px 8px;border-radius:10px;font-size:0.72rem;font-weight:800">⚠️ MEDIUM</span>'
-              : '<span style="background:#D1FAE5;color:#065F46;border:1px solid #6EE7B7;padding:2px 8px;border-radius:10px;font-size:0.72rem;font-weight:800">🟢 LOW</span>';
-
-          circle.bindPopup(
-            `<div style="font-family:var(--font-body),sans-serif;min-width:210px;padding:4px">
-              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <div style="font-weight:800;font-size:1.05rem;color:#1F3A24;letter-spacing:-0.02em">${ward.name}</div>
-                ${urgencyBadge}
-              </div>
-
-              <div style="background:#F8FAFC;border-radius:10px;padding:8px 10px;margin-bottom:8px;border:1px solid #E2E8F0">
-                <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:4px">
-                  <span style="color:#64748B;font-weight:600">Citizen Complaints</span>
-                  <span style="color:#0F172A;font-weight:800">${ward.complaint_count}</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;font-size:0.8rem">
-                  <span style="color:#64748B;font-weight:600">Urgency Score</span>
-                  <span style="color:${color};font-weight:800">${ward.avg_urgency.toFixed(0)}/100</span>
-                </div>
-              </div>
-
-              <div style="width:100%;height:6px;background:#E2E8F0;border-radius:10px;overflow:hidden;margin-bottom:10px">
-                <div style="width:${ward.avg_urgency}%;height:100%;background:${color};border-radius:10px"></div>
-              </div>
-
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:0.73rem;color:#475569;border-top:1px solid #F1F5F9;padding-top:8px">
-                <div>🏗️ Infra: <strong>${ward.infra_index}/100</strong></div>
-                <div>💰 Budget: <strong>${ward.budget_index}/100</strong></div>
-              </div>
-            </div>`,
-            { maxWidth: 260 }
-          );
-
-          circle.on('click', () => {
-            playTick();
-            setSelectedWardDetails(ward);
-          });
-
-          circle.addTo(map);
-          markersRef.current.push(circle);
-
-          // Ward name label overlay
-          L.tooltip({
-            permanent: true,
-            direction: 'top',
-            className: 'ward-label',
-            offset: [0, -radius - 3],
-          })
-            .setContent(
-              `<span style="font-size:0.72rem;font-weight:750;color:#1F3A24;background:rgba(255,255,255,0.92);backdrop-filter:blur(6px);padding:3px 8px;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,0.12);border:1px solid rgba(18,53,36,0.12)">${ward.name}</span>`
-            )
-            .setLatLng([ward.lat, ward.lng])
-            .addTo(map);
-        }
-      });
-
-      // Fit bounds to cover visible wards smoothly
-      if (latLngList.length > 0) {
-        const bounds = L.latLngBounds(latLngList);
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
+      const pointsSrc = map.getSource('ward-points') as maplibregl.GeoJSONSource | undefined;
+      if (pointsSrc) {
+        pointsSrc.setData(pointsGeo);
+      } else {
+        map.addSource('ward-points', { type: 'geojson', data: pointsGeo });
+        map.addLayer({
+          id: 'ward-points-circle',
+          type: 'circle',
+          source: 'ward-points',
+          paint: {
+            'circle-color': ['get', 'color'],
+            'circle-radius': ['get', 'radius'],
+            'circle-stroke-color': '#FDFBF6',
+            'circle-stroke-width': 2.5,
+          },
+        });
       }
+    },
+    []
+  );
 
-      setTimeout(() => {
-        if (leafletMap.current) {
-          leafletMap.current.invalidateSize();
-        }
-      }, 200);
+  // Initialize MapLibre GL once
+  useEffect(() => {
+    if (loading || !mapContainerRef.current || mapRef.current) return;
+
+    const map = new maplibregl.Map({
+      container: mapContainerRef.current,
+      style: buildOsmStyle(mapDesign),
+      center: [78.9629, 22.5937],
+      zoom: 4.3,
+      pitch: 0,
+      attributionControl: false,
     });
 
+    map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+
+    const popup = new maplibregl.Popup({ offset: 12, closeButton: false });
+    popupRef.current = popup;
+
+    map.on('mouseenter', 'ward-points-circle', () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', 'ward-points-circle', () => {
+      map.getCanvas().style.cursor = '';
+    });
+    map.on('click', 'ward-points-circle', (e) => {
+      const feature = e.features?.[0];
+      if (!feature || feature.geometry.type !== 'Point') return;
+      const props = feature.properties as { id: number; name: string; complaint_count: number; avg_urgency: number; color: string };
+      const coords = feature.geometry.coordinates as [number, number];
+
+      playTick();
+      const matched = wardsRef.current.find((w) => w.id === props.id) ?? null;
+      if (matched) setSelectedWard(matched);
+
+      popup
+        .setLngLat(coords)
+        .setHTML(
+          `<div style="font-family:Geist,sans-serif;padding:4px 2px;color:#1F2D26">
+            <strong style="font-size:13px">${props.name}</strong>
+            <div style="font-size:11px;margin-top:4px;color:#586056">
+              Issues: <b>${props.complaint_count}</b> · Urgency: <b style="color:${props.color}">${Math.round(props.avg_urgency)}/100</b>
+            </div>
+          </div>`
+        )
+        .addTo(map);
+
+      map.flyTo({ center: coords, zoom: 11.8, duration: 850 });
+    });
+
+    map.on('load', () => {
+      styleReadyRef.current = true;
+      syncSourceAndLayers(map, filteredWards, geoClusters);
+    });
+
+    mapRef.current = map;
+
     return () => {
-      isMounted = false;
-      if (leafletMap.current) {
-        leafletMap.current.remove();
-        leafletMap.current = null;
-      }
+      styleReadyRef.current = false;
+      popup.remove();
+      map.remove();
+      mapRef.current = null;
     };
-  }, [data, geoClusters, loading, error, urgencyFilter, searchQuery]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading]);
 
-  // Handle City Select Fly
-  const handleCitySelect = (cityObj: (typeof CITY_PRESETS)[0]) => {
-    playTick();
-    setSelectedCity(cityObj.city);
+  // Handle custom map style switching cleanly
+  useEffect(() => {
+    if (isFirstStyleRef.current) {
+      isFirstStyleRef.current = false;
+      return;
+    }
+    const map = mapRef.current;
+    if (!map) return;
 
-    if (!leafletMap.current) return;
+    styleReadyRef.current = false;
+    map.setStyle(buildOsmStyle(mapDesign));
+    map.once('style.load', () => {
+      styleReadyRef.current = true;
+      syncSourceAndLayers(map, filteredWards, geoClusters);
+    });
+  }, [mapDesign, filteredWards, geoClusters, syncSourceAndLayers]);
 
-    if (cityObj.city === 'ALL') {
-      const L = (window as any).L;
-      const validWards = data.filter((w) => w.lat && w.lng);
-      if (validWards.length > 0 && L) {
-        const bounds = L.latLngBounds(validWards.map((w) => [w.lat, w.lng]));
-        leafletMap.current.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
+  // Sync boundaries & points when filters or data update, and flyTo when searching
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    syncSourceAndLayers(map, filteredWards, geoClusters);
+
+    const q = searchQuery.trim();
+    if (q && filteredWards.length > 0) {
+      const valid = filteredWards.filter((w) => w.lat && w.lng);
+      if (valid.length === 1) {
+        map.flyTo({ center: [valid[0].lng, valid[0].lat], zoom: 12, duration: 750 });
+      } else if (valid.length > 1) {
+        const bounds = new maplibregl.LngLatBounds();
+        valid.forEach((w) => bounds.extend([w.lng, w.lat]));
+        map.fitBounds(bounds, { padding: 64, maxZoom: 12.2, duration: 750 });
       }
-    } else if (cityObj.center) {
-      leafletMap.current.flyTo(cityObj.center, cityObj.zoom || 12, { animate: true, duration: 1.4 });
+    }
+  }, [filteredWards, geoClusters, searchQuery, syncSourceAndLayers]);
+
+  const handleCitySelect = (preset: (typeof CITY_PRESETS)[number]) => {
+    playTick();
+    setSelectedCity(preset.city);
+    setSelectedWard(null);
+    if (mapRef.current) {
+      mapRef.current.flyTo({
+        center: preset.center,
+        zoom: preset.zoom,
+        duration: 950,
+      });
     }
   };
 
-  // Reset Map View
-  const handleResetMap = () => {
+  const handleResetView = () => {
     playTick();
+    setSelectedCity('ALL');
     setSearchQuery('');
     setUrgencyFilter('ALL');
-    setSelectedCity('ALL');
-    setSelectedWardDetails(null);
-    if (leafletMap.current && data.length > 0) {
-      const L = (window as any).L;
-      const validWards = data.filter((w) => w.lat && w.lng);
-      if (validWards.length > 0 && L) {
-        const bounds = L.latLngBounds(validWards.map((w) => [w.lat, w.lng]));
-        leafletMap.current.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
-      }
-    }
+    setSelectedWard(null);
+    mapRef.current?.flyTo({ center: [78.9629, 22.5937], zoom: 4.3, duration: 900 });
   };
 
+  if (loading) {
+    return <Skeleton height={480} />;
+  }
+
   return (
-    <div
-      style={{
-        borderRadius: 24,
-        overflow: 'hidden',
-        background: '#FFFFFF',
-        border: '1px solid rgba(18, 53, 36, 0.12)',
-        boxShadow: '0 12px 36px rgba(18, 53, 36, 0.08)',
-        position: 'relative',
-      }}
-    >
-      {/* Header Bar */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* Single Minimalist Cartographic Control Bar */}
       <div
         style={{
-          padding: '1.25rem 1.75rem',
-          background: 'linear-gradient(135deg, #123524 0%, #1F3A24 100%)',
-          color: '#FFFFFF',
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 12,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-              <div
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 10,
-                  background: 'rgba(255, 255, 255, 0.15)',
-                  backdropFilter: 'blur(8px)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Compass size={20} color="#6FBF73" />
-              </div>
-              <div>
-                <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.2rem', color: '#FFFFFF', margin: 0, letterSpacing: '-0.02em' }}>
-                  Pan-India Civic Demand & Hotspot Radar
-                </h2>
-                <p style={{ fontSize: '0.78rem', color: 'rgba(255, 255, 255, 0.75)', margin: '2px 0 0', fontWeight: 500 }}>
-                  Real-time spatial clustering engine · Bubble size = complaint volume · Glow = urgency level
-                </p>
-              </div>
-            </div>
-          </div>
+        {/* Left: Title + Live Telemetry Pill */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span className="aura-mono" style={{ color: 'var(--aura-ink)', display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Compass size={15} color="var(--aura-accent)" />
+            Ward radar
+          </span>
+          <span
+            className="aura-mono"
+            style={{
+              background: 'var(--aura-tile)',
+              border: '1px solid var(--aura-line)',
+              padding: '4px 11px',
+              borderRadius: 'var(--radius-pill)',
+              color: 'var(--aura-muted)',
+              fontSize: '0.74rem',
+            }}
+          >
+            {data.length} Wards · <strong style={{ color: 'var(--aura-accent)' }}>{criticalCount} Critical</strong>
+          </span>
+        </div>
 
-          {/* Micro Telemetry Chips */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <div
+        {/* Right: Search + City Dropdown + Urgency Dropdown + Style Toggle + Reset */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+          {/* Search Input */}
+          <div style={{ position: 'relative' }}>
+            <Search size={13} style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: 'var(--aura-muted)', pointerEvents: 'none' }} />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search ward or city…"
               style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.35rem 0.75rem',
-                borderRadius: 20,
-                background: 'rgba(255, 255, 255, 0.12)',
-                border: '1px solid rgba(255, 255, 255, 0.2)',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                color: '#FFFFFF',
+                width: 175,
+                padding: '6px 28px 6px 30px',
+                borderRadius: 'var(--radius-pill)',
+                border: '1px solid var(--aura-line-strong)',
+                background: 'var(--aura-tile)',
+                color: 'var(--aura-ink)',
+                fontSize: '0.82rem',
+                outline: 'none',
               }}
-            >
-              <MapPin size={13} color="#6FBF73" /> {filteredWards.length} Wards
-            </div>
-
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                padding: '0.35rem 0.75rem',
-                borderRadius: 20,
-                background: 'rgba(239, 68, 68, 0.22)',
-                border: '1px solid rgba(239, 68, 68, 0.4)',
-                fontSize: '0.75rem',
-                fontWeight: 700,
-                color: '#FCA5A5',
-              }}
-            >
-              <Flame size={13} color="#EF4444" /> {criticalCount} Critical
-            </div>
-
-            {geoClusters.length > 0 && (
-              <div
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
                 style={{
+                  position: 'absolute',
+                  right: 8,
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--aura-muted)',
+                  cursor: 'pointer',
+                  padding: 2,
                   display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.4rem',
-                  padding: '0.35rem 0.75rem',
-                  borderRadius: 20,
-                  background: 'rgba(111, 191, 115, 0.2)',
-                  border: '1px solid rgba(111, 191, 115, 0.4)',
-                  fontSize: '0.75rem',
-                  fontWeight: 700,
-                  color: '#6FBF73',
                 }}
               >
-                <Sparkles size={13} /> {geoClusters.length} AI Clusters
-              </div>
+                <X size={13} />
+              </button>
             )}
           </div>
-        </div>
 
-        {/* ── NEW HELPFUL TOOLBAR: Search Bar + Urgency Filter Chips + Style Switcher ───── */}
-        {!loading && !error && data.length > 0 && (
-          <div style={{ marginTop: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-            {/* Top Toolbar Row */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.75rem' }}>
-              {/* Search Box */}
-              <div style={{ position: 'relative', flex: '1 1 240px', maxWidth: 360 }}>
-                <Search size={15} color="rgba(255,255,255,0.6)" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
-                <input
-                  type="text"
-                  placeholder="Search Ward or City (e.g. Ward 14, Jaipur)..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '0.42rem 0.85rem 0.42rem 2.2rem',
-                    borderRadius: 100,
-                    background: 'rgba(255, 255, 255, 0.12)',
-                    border: '1px solid rgba(255, 255, 255, 0.25)',
-                    color: '#FFFFFF',
-                    fontSize: '0.8rem',
-                    outline: 'none',
-                  }}
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.7)' }}
-                  >
-                    <X size={14} />
-                  </button>
-                )}
-              </div>
+          {/* City Select Dropdown */}
+          <select
+            aria-label="Filter by city"
+            value={selectedCity}
+            onChange={(e) => {
+              const found = CITY_PRESETS.find((c) => c.city === e.target.value);
+              if (found) handleCitySelect(found);
+            }}
+            className="aura-mono"
+            style={{
+              padding: '7px 12px',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--aura-line-strong)',
+              background: 'var(--aura-tile)',
+              color: 'var(--aura-ink)',
+              fontSize: '0.76rem',
+              cursor: 'pointer',
+              outline: 'none',
+            }}
+          >
+            {CITY_PRESETS.map((p) => (
+              <option key={p.city} value={p.city}>
+                {p.label}
+              </option>
+            ))}
+          </select>
 
-              {/* Urgency Filter Chips */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: 'rgba(255,255,255,0.6)', textTransform: 'uppercase', marginRight: 2 }}>
-                  Filter:
-                </span>
-                {[
-                  { key: 'ALL', label: `All (${data.length})` },
-                  { key: 'CRITICAL', label: `🚨 Critical (${criticalCount})` },
-                  { key: 'MEDIUM', label: `⚠️ Medium (${mediumCount})` },
-                  { key: 'LOW', label: `🟢 Low (${lowCount})` },
-                ].map((chip) => {
-                  const active = urgencyFilter === chip.key;
-                  return (
-                    <button
-                      key={chip.key}
-                      onClick={() => { playTick(); setUrgencyFilter(chip.key as any); }}
-                      style={{
-                        fontSize: '0.73rem',
-                        fontWeight: 700,
-                        padding: '0.3rem 0.7rem',
-                        borderRadius: 100,
-                        border: active ? '1.5px solid #25D366' : '1px solid rgba(255,255,255,0.18)',
-                        background: active ? '#25D366' : 'rgba(255,255,255,0.08)',
-                        color: active ? '#123524' : '#FFFFFF',
-                        cursor: 'pointer',
-                        transition: 'all 150ms ease',
-                      }}
-                    >
-                      {chip.label}
-                    </button>
-                  );
-                })}
-              </div>
+          {/* Urgency Filter Dropdown */}
+          <select
+            aria-label="Filter by urgency"
+            value={urgencyFilter}
+            onChange={(e) => setUrgencyFilter(e.target.value as 'ALL' | 'CRITICAL' | 'MEDIUM' | 'LOW')}
+            className="aura-mono"
+            style={{
+              padding: '7px 12px',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--aura-line-strong)',
+              background: 'var(--aura-tile)',
+              color: 'var(--aura-ink)',
+              fontSize: '0.76rem',
+              cursor: 'pointer',
+              outline: 'none',
+            }}
+          >
+            <option value="ALL">All Urgency</option>
+            <option value="CRITICAL">Critical (75+)</option>
+            <option value="MEDIUM">Medium (50–74)</option>
+            <option value="LOW">Normal (&lt;50)</option>
+          </select>
 
-              {/* Map View Style Selector Buttons */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(0,0,0,0.2)', padding: 3, borderRadius: 100, border: '1px solid rgba(255,255,255,0.15)' }}>
-                <button
-                  onClick={() => { playTick(); setMapStyle('voyager'); }}
-                  title="Light Voyager Map"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    padding: '0.25rem 0.65rem',
-                    borderRadius: 100,
-                    border: 'none',
-                    background: mapStyle === 'voyager' ? '#FFFFFF' : 'transparent',
-                    color: mapStyle === 'voyager' ? '#123524' : '#FFFFFF',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Sun size={12} /> Light
-                </button>
-
-                <button
-                  onClick={() => { playTick(); setMapStyle('dark'); }}
-                  title="Dark Command Map"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    padding: '0.25rem 0.65rem',
-                    borderRadius: 100,
-                    border: 'none',
-                    background: mapStyle === 'dark' ? '#FFFFFF' : 'transparent',
-                    color: mapStyle === 'dark' ? '#123524' : '#FFFFFF',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Moon size={12} /> Dark Radar
-                </button>
-
-                <button
-                  onClick={() => { playTick(); setMapStyle('satellite'); }}
-                  title="Satellite Terrain Map"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    padding: '0.25rem 0.65rem',
-                    borderRadius: 100,
-                    border: 'none',
-                    background: mapStyle === 'satellite' ? '#FFFFFF' : 'transparent',
-                    color: mapStyle === 'satellite' ? '#123524' : '#FFFFFF',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Globe size={12} /> Satellite
-                </button>
-              </div>
-            </div>
-
-            {/* City Presets Bar */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', overflowX: 'auto', paddingBottom: 2 }}>
-              <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', letterSpacing: '0.04em', marginRight: 4 }}>
-                Fly To City:
-              </span>
-              {CITY_PRESETS.map((preset) => {
-                const active = selectedCity === preset.city;
-                return (
-                  <button
-                    key={preset.city}
-                    onClick={() => handleCitySelect(preset)}
-                    style={{
-                      fontSize: '0.73rem',
-                      fontWeight: 700,
-                      padding: '0.25rem 0.7rem',
-                      borderRadius: 100,
-                      border: active ? '1.5px solid #25D366' : '1px solid rgba(255, 255, 255, 0.18)',
-                      background: active ? '#25D366' : 'rgba(255, 255, 255, 0.08)',
-                      color: active ? '#123524' : '#FFFFFF',
-                      cursor: 'pointer',
-                      transition: 'all 160ms ease',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-
+          {/* Map Style Segmented Pill */}
+          <div style={{ display: 'inline-flex', background: 'var(--aura-tile)', border: '1px solid var(--aura-line)', borderRadius: 'var(--radius-pill)', padding: 3 }}>
+            {(
+              [
+                { id: 'jansetu-paper', label: 'Paper' },
+                { id: 'osm-classic', label: 'Roads' },
+              ] as const
+            ).map((m) => (
               <button
-                onClick={handleResetMap}
-                title="Reset Map View & Filters"
+                key={m.id}
+                type="button"
+                onClick={() => setMapDesign(m.id)}
+                className="aura-mono"
                 style={{
-                  fontSize: '0.73rem',
-                  fontWeight: 700,
-                  padding: '0.25rem 0.6rem',
-                  borderRadius: 100,
-                  border: '1px solid rgba(255,255,255,0.25)',
-                  background: 'rgba(255,255,255,0.12)',
-                  color: '#FFFFFF',
+                  padding: '4px 10px',
+                  borderRadius: 'var(--radius-pill)',
+                  border: 'none',
+                  background: mapDesign === m.id ? 'var(--aura-ink)' : 'transparent',
+                  color: mapDesign === m.id ? 'var(--aura-paper)' : 'var(--aura-muted)',
+                  fontSize: '0.72rem',
                   cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 3,
-                  whiteSpace: 'nowrap',
-                  marginLeft: 'auto',
                 }}
               >
-                <RotateCcw size={12} /> Reset
+                {m.label}
               </button>
-            </div>
+            ))}
           </div>
-        )}
+
+          <button
+            type="button"
+            onClick={handleResetView}
+            aria-label="Reset map view"
+            title="Reset map view"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: '50%',
+              border: '1px solid var(--aura-line)',
+              background: 'var(--aura-tile)',
+              color: 'var(--aura-accent)',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              cursor: 'pointer',
+            }}
+          >
+            <Navigation size={13} />
+          </button>
+        </div>
       </div>
 
-      {/* Map Content Container */}
-      {loading && <Skeleton height={500} style={{ borderRadius: 0 }} />}
+      {/* Offline / Retry Notice */}
       {error && (
-        <div style={{ padding: '2.5rem' }}>
-          <ErrorState message={error} onRetry={onRetry} />
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px', borderRadius: 14, background: 'var(--aura-blush)', border: '1px solid var(--aura-accent)' }}>
+          <span className="aura-mono" style={{ color: 'var(--aura-accent)', fontSize: '0.78rem' }}>
+            Live ward feed offline ({error}) — OpenStreetMap cartography active.
+          </span>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="aura-mono"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 12px', borderRadius: 999, border: '1px solid var(--aura-accent)', background: 'var(--aura-tile)', color: 'var(--aura-accent)', cursor: 'pointer', fontSize: '0.74rem' }}
+          >
+            <RotateCcw size={13} /> Retry
+          </button>
         </div>
       )}
-      {!loading && !error && data.length === 0 && (
-        <div style={{ padding: '3.5rem', textAlign: 'center', color: 'var(--ink-soft)' }}>
-          No spatial location data available.
+
+      {/* MapLibre GL Canvas */}
+      <div style={{ position: 'relative', borderRadius: 20, overflow: 'hidden', border: '1px solid var(--aura-line-strong)', height: 'clamp(320px, 56vh, 470px)', background: 'var(--aura-oat)' }}>
+        <div ref={mapContainerRef} style={{ width: '100%', height: '100%' }} />
+
+        {/* Cartographic Legend Overlay */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 12,
+            left: 12,
+            background: 'color-mix(in srgb, var(--aura-paper) 92%, transparent)',
+            backdropFilter: 'blur(8px)',
+            border: '1px solid var(--aura-line)',
+            borderRadius: 14,
+            padding: '8px 12px',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 12,
+            zIndex: 5,
+          }}
+        >
+          {[
+            { label: 'Critical (75+)', color: '#C9482C' },
+            { label: 'Medium (50–74)', color: '#D9822B' },
+            { label: 'Normal (<50)', color: '#2E5A44' },
+          ].map((item) => (
+            <span key={item.label} className="aura-mono" style={{ fontSize: '0.7rem', display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--aura-ink)' }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: item.color }} />
+              {item.label}
+            </span>
+          ))}
         </div>
-      )}
-      {!loading && !error && data.length > 0 && (
-        <div style={{ position: 'relative' }}>
-          <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-          <style>{`
-            .leaflet-container { font-family: var(--font-body), sans-serif; background: #F1F5F9; }
-            .ward-label { background: transparent !important; border: none !important; box-shadow: none !important; }
-            .ward-label::before { display: none !important; }
-            .leaflet-popup-content-wrapper {
-              border-radius: 16px !important;
-              padding: 6px !important;
-              box-shadow: 0 10px 30px rgba(0,0,0,0.18) !important;
-              border: 1px solid rgba(18, 53, 36, 0.12) !important;
-            }
-            .leaflet-popup-tip { background: #FFFFFF !important; }
-            @keyframes pulseMarker {
-              0% { stroke-width: 3px; stroke-opacity: 1; }
-              50% { stroke-width: 7px; stroke-opacity: 0.5; }
-              100% { stroke-width: 3px; stroke-opacity: 1; }
-            }
-            .pulse-marker {
-              animation: pulseMarker 2s infinite ease-in-out;
-            }
-          `}</style>
 
-          <div
-            ref={mapRef}
-            style={{ height: 500, width: '100%', zIndex: 1 }}
-            aria-label="Interactive Pan-India Hotspot Map"
-          />
-
-          {/* ── NEW FEATURE: Selected Ward Intelligence Card (Bottom Left Floating Overlay) ───── */}
-          {selectedWardDetails && (
-            <div
-              style={{
-                position: 'absolute',
-                bottom: 20,
-                left: 20,
-                zIndex: 1000,
-                background: mapStyle === 'dark' ? 'rgba(15, 23, 42, 0.94)' : 'rgba(255, 255, 255, 0.96)',
-                backdropFilter: 'blur(16px)',
-                borderRadius: 20,
-                padding: '1.25rem',
-                border: mapStyle === 'dark' ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid rgba(18, 53, 36, 0.15)',
-                boxShadow: '0 12px 40px rgba(0, 0, 0, 0.22)',
-                maxWidth: 310,
-                width: 'calc(100% - 40px)',
-                color: mapStyle === 'dark' ? '#F8FAFC' : '#123524',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <span style={{ fontSize: '0.68rem', fontWeight: 800, color: '#2563EB', background: '#EFF6FF', border: '1px solid #BFDBFE', padding: '2px 8px', borderRadius: 100, textTransform: 'uppercase' }}>
-                  WARD INTELLIGENCE
-                </span>
-                <button onClick={() => setSelectedWardDetails(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, color: mapStyle === 'dark' ? '#94A3B8' : '#64748B' }}>
-                  <X size={16} />
-                </button>
-              </div>
-
-              <h4 style={{ fontWeight: 800, fontSize: '1.15rem', margin: '0 0 6px' }}>{selectedWardDetails.name}</h4>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, margin: '10px 0' }}>
-                <div style={{ background: mapStyle === 'dark' ? 'rgba(255,255,255,0.06)' : '#F8FAFC', padding: '8px 10px', borderRadius: 12, border: '1px solid rgba(0,0,0,0.05)' }}>
-                  <div style={{ fontSize: '0.68rem', color: mapStyle === 'dark' ? '#94A3B8' : '#64748B', fontWeight: 600 }}>Complaints</div>
-                  <div style={{ fontWeight: 800, fontSize: '1.05rem', marginTop: 2 }}>{selectedWardDetails.complaint_count}</div>
-                </div>
-                <div style={{ background: mapStyle === 'dark' ? 'rgba(255,255,255,0.06)' : '#F8FAFC', padding: '8px 10px', borderRadius: 12, border: '1px solid rgba(0,0,0,0.05)' }}>
-                  <div style={{ fontSize: '0.68rem', color: mapStyle === 'dark' ? '#94A3B8' : '#64748B', fontWeight: 600 }}>Urgency Index</div>
-                  <div style={{ fontWeight: 800, fontSize: '1.05rem', color: urgencyColor(selectedWardDetails.avg_urgency), marginTop: 2 }}>
-                    {selectedWardDetails.avg_urgency.toFixed(0)}/100
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ fontSize: '0.74rem', color: mapStyle === 'dark' ? '#CBD5E1' : '#475569', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 4 }}>
-                <MapPin size={12} color="#25D366" /> GPS: {selectedWardDetails.lat?.toFixed(4)}, {selectedWardDetails.lng?.toFixed(4)}
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontSize: '0.68rem', fontWeight: 700, color: selectedWardDetails.avg_urgency >= 75 ? '#DC2626' : '#059669', background: selectedWardDetails.avg_urgency >= 75 ? '#FEF2F2' : '#ECFDF5', padding: '3px 8px', borderRadius: 100, border: '1px solid rgba(0,0,0,0.08)' }}>
-                  {selectedWardDetails.avg_urgency >= 75 ? '🚨 High Priority Dispatch' : '🟢 Normal Monitoring'}
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Floating Glassmorphism Map Legend at Bottom Right */}
+        {/* Selected Ward Brief Overlay */}
+        {selectedWard && (
           <div
             style={{
               position: 'absolute',
               bottom: 16,
-              right: 16,
-              zIndex: 1000,
-              background: mapStyle === 'dark' ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.92)',
-              backdropFilter: 'blur(12px)',
-              padding: '0.65rem 1rem',
-              borderRadius: 16,
-              border: mapStyle === 'dark' ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid rgba(18, 53, 36, 0.12)',
-              boxShadow: '0 8px 24px rgba(0, 0, 0, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '1rem',
-              color: mapStyle === 'dark' ? '#F8FAFC' : '#1F3A24',
+              left: 16,
+              width: 'min(320px, calc(100% - 32px))',
+              background: 'var(--aura-tile)',
+              border: '1.5px solid var(--aura-ink)',
+              borderRadius: 18,
+              padding: 16,
+              boxShadow: 'var(--shadow-aura-lift)',
+              zIndex: 10,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#EF4444', boxShadow: '0 0 8px rgba(239,68,68,0.6)' }} />
-              <span style={{ fontSize: '0.75rem', fontWeight: 750 }}>High (≥75)</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+              <span className="aura-mono" style={{ color: 'var(--aura-accent)', fontSize: '0.72rem' }}>
+                <MapPin size={13} style={{ display: 'inline', marginRight: 4 }} />
+                Ward brief
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelectedWard(null)}
+                aria-label="Close ward brief"
+                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--aura-muted)' }}
+              >
+                <X size={15} />
+              </button>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#F59E0B' }} />
-              <span style={{ fontSize: '0.75rem', fontWeight: 750 }}>Medium (50-74)</span>
+            <div style={{ fontWeight: 500, fontSize: '1.08rem', marginTop: 6, color: 'var(--aura-ink)' }}>
+              {selectedWard.name}
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#10B981' }} />
-              <span style={{ fontSize: '0.75rem', fontWeight: 750 }}>Low (&lt;50)</span>
+            <div className="aura-mono" style={{ marginTop: 10, color: 'var(--aura-muted)', display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem' }}>
+              <span>Complaints: <strong style={{ color: 'var(--aura-ink)' }}>{selectedWard.complaint_count}</strong></span>
+              <span>Urgency: <strong style={{ color: urgencyColor(selectedWard.avg_urgency) }}>{Math.round(selectedWard.avg_urgency)}/100</strong></span>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

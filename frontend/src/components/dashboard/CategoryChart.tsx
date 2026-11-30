@@ -33,27 +33,41 @@ const CustomTooltip = ({ active, payload }: { active?: boolean; payload?: { payl
   return (
     <div
       style={{
-        background: '#fff',
-        border: '1px solid var(--border)',
+        background: 'var(--aura-paper)',
+        border: '1px solid var(--aura-line)',
         borderRadius: 12,
         padding: '0.625rem 1rem',
         fontFamily: 'var(--font-body)',
         fontSize: '0.8125rem',
-        boxShadow: 'var(--shadow-sm)',
+        boxShadow: 'var(--shadow-aura)',
       }}
     >
-      <strong style={{ color: 'var(--ink)' }}>{category}</strong>
-      <div style={{ color: 'var(--ink-soft)', marginTop: 2 }}>{count} complaints</div>
+      <strong style={{ color: 'var(--aura-ink)' }}>{category}</strong>
+      <div style={{ color: 'var(--aura-muted)', marginTop: 2 }}>{count} complaints</div>
     </div>
   );
 };
 
 export function CategoryChart({ data, loading, error, onRetry }: CategoryChartProps) {
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+    <div
+      style={{
+        background: 'var(--aura-tile)',
+        border: '1px solid var(--aura-line)',
+        borderRadius: 24,
+        padding: '1.35rem',
+        boxShadow: 'var(--shadow-aura)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1rem',
+        color: 'var(--aura-ink)',
+      }}
+    >
       <div>
-        <div className="eyebrow" style={{ marginBottom: '0.4rem' }}>Breakdown</div>
-        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: '1.1rem', letterSpacing: '-0.02em' }}>
+        <div className="aura-mono" style={{ fontSize: '0.72rem', color: 'var(--aura-accent)', marginBottom: 4 }}>
+          BREAKDOWN
+        </div>
+        <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 400, fontSize: '1.35rem', letterSpacing: '-0.02em', color: 'var(--aura-ink)', margin: 0 }}>
           Requests by category
         </h2>
       </div>
@@ -69,7 +83,7 @@ export function CategoryChart({ data, loading, error, onRetry }: CategoryChartPr
       {error && <ErrorState message={error} onRetry={onRetry} compact />}
 
       {!loading && !error && data.length === 0 && (
-        <p style={{ color: 'var(--ink-soft)', textAlign: 'center', padding: '1.5rem 0', fontSize: '0.875rem' }}>
+        <p style={{ color: 'var(--aura-muted)', textAlign: 'center', padding: '1.5rem 0', fontSize: '0.875rem' }}>
           No category data yet.
         </p>
       )}
@@ -79,7 +93,7 @@ export function CategoryChart({ data, loading, error, onRetry }: CategoryChartPr
           <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
             <XAxis
               type="number"
-              tick={{ fontSize: 11, fill: 'var(--ink-soft)', fontFamily: 'var(--font-body)' }}
+              tick={{ fontSize: 11, fill: 'var(--aura-muted)', fontFamily: 'var(--font-body)' }}
               tickLine={false}
               axisLine={false}
             />
@@ -87,11 +101,11 @@ export function CategoryChart({ data, loading, error, onRetry }: CategoryChartPr
               type="category"
               dataKey="category"
               width={96}
-              tick={{ fontSize: 11, fill: 'var(--ink-soft)', fontFamily: 'var(--font-body)' }}
+              tick={{ fontSize: 11, fill: 'var(--aura-muted)', fontFamily: 'var(--font-body)' }}
               tickLine={false}
               axisLine={false}
             />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--leaf-pale)' }} />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--aura-cream)' }} />
             <Bar dataKey="count" radius={[0, 6, 6, 0]} maxBarSize={16}>
               {data.map((entry) => (
                 <Cell key={entry.category} fill={getColor(entry.category)} />

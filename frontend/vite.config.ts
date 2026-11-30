@@ -22,6 +22,9 @@ export default defineConfig(({ mode }) => {
   const apiRegex = new RegExp(`^${escapedOrigin}`)
 
   return {
+    optimizeDeps: {
+      exclude: ['maplibre-gl'],
+    },
     plugins: [
       react(),
       tailwindcss(),
@@ -80,6 +83,7 @@ export default defineConfig(({ mode }) => {
         },
 
         workbox: {
+          maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           // ── Precache ─────────────────────────────────────────────
           // Workbox auto-precaches all Vite-generated files (JS, CSS, HTML)
           // These have content-hash filenames, so they never serve stale code.

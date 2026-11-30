@@ -3,10 +3,25 @@ TTS (Text-to-Speech) endpoints for JanSetu.
 Allows converting complaints and official responses into spoken voice scripts using NVIDIA TTS AI.
 """
 from fastapi import APIRouter, HTTPException, status
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 from typing import Optional
+import edge_tts
 from app.services.tts_service import tts_service
 from app.config import settings
+
+FEMALE_NEURAL_VOICES = {
+    "hi-IN": "hi-IN-SwaraNeural",
+    "mr-IN": "mr-IN-AarohiNeural",
+    "gu-IN": "gu-IN-DhwaniNeural",
+    "ta-IN": "ta-IN-PallaviNeural",
+    "te-IN": "te-IN-ShrutiNeural",
+    "bn-IN": "bn-IN-TanishaaNeural",
+    "kn-IN": "kn-IN-SapnaNeural",
+    "ml-IN": "ml-IN-SobhanaNeural",
+    "pa-IN": "pa-IN-VaaniNeural",
+    "en-IN": "en-IN-NeerjaNeural",
+}
 
 router = APIRouter(prefix="/api/v1/tts", tags=["Text-To-Speech"])
 
@@ -68,3 +83,34 @@ async def get_tts_status():
         "supported_voices": ["female", "male"],
         "engine": "NVIDIA_TTS_Engine" if has_key else "Web_Speech_Fallback"
     }
+
+
+@router.post("/audio", summary="Generate real female neural MP3 audio in 10 Indian languages")
+async def synthesize_tts_audio(request: TTSRequest):
+    """Generates spoken MP3 audio using Microsoft Neural Female Voices via edge-tts."""
+    if not request.text or not request.text.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Text payload cannot be empty."
+        )
+
+    lang = request.language or "hi-IN"
+    voice_name = FEMALE_NEURAL_VOICES.get(lang, "hi-IN-SwaraNeural")
+    speed = request.speed or 1.0
+    rate_pct = int(round((speed - 1.0) * 100))
+    rate_str = f"{rate_pct:+d}%"
+
+    async def _gen(v_name: str) -> bytes:
+        comm = edge_tts.Communicate(request.text.strip(), v_name, rate=rate_str)
+        chunks = bytearray()
+        async for chunk in comm.stream():
+            if chunk["type"] == "audio":
+                chunks.extend(chunk["data"])
+        return bytes(chunks)
+
+    try:
+        audio_bytes = await _gen(voice_name)
+    except Exception:
+        audio_bytes = await _gen("hi-IN-SwaraNeural")
+
+    return Response(content=audio_bytes, media_type="audio/mpeg")

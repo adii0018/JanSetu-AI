@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
-import { Mic, Cpu, Send, AlertOctagon, Search, FileText, Sparkles } from 'lucide-react';
+import { Mic, Cpu, Send, AlertOctagon, Search, FileText, Sparkles, Ticket } from 'lucide-react';
 import { AuraHero } from '../aura/components/hero/AuraHero';
 import { StitchJourney, BeforeAfterReveal, ZineHorizontal } from '../aura/components/storytelling/AuraStorytelling';
 import {
@@ -9,10 +9,9 @@ import {
   PolaroidFan,
   StampCard,
   TicketStubCard,
-  LabelTagCard,
 } from '../aura/components/cards/AuraCards';
 import { ClotheslineDispatch, CodeWindow, FAQAccordion } from '../aura/components/conversion/AuraConversion';
-import { RegistrationMarks, WashiTape } from '../aura/components/visuals/PaperCraftPrimitives';
+import { RegistrationMarks, WashiTape, PaperClip } from '../aura/components/visuals/PaperCraftPrimitives';
 import { AURA_SPRING } from '../aura/motion';
 import { ComplaintForm } from '../components/citizen/ComplaintForm';
 import { AiConsole } from '../components/citizen/AiConsole';
@@ -24,6 +23,7 @@ import type { MapWard, GeoClustersResponse } from '../services/types';
 import type { ConsoleState } from '../components/citizen/AiConsole';
 import { playClick } from '../utils/sounds';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../components/ui/Toast';
 
 const HotspotMap = lazy(() =>
   import('../components/dashboard/HotspotMap').then((m) => ({ default: m.HotspotMap }))
@@ -107,6 +107,7 @@ function DynamicTelemetryStat({
 
 export function CitizenPortal() {
   const { openAuthModal } = useAuth();
+  const { showToast } = useToast();
   const [consoleState, setConsoleState] = useState<ConsoleState>(INITIAL_CONSOLE);
   const [activeTab, setActiveTab] = useState<'submit' | 'track'>('submit');
   const [isSosOpen, setIsSosOpen] = useState(false);
@@ -200,7 +201,7 @@ export function CitizenPortal() {
             boxShadow: 'var(--shadow-aura-lift)',
           }}
         >
-          <WashiTape rotate={-2.5} style={{ position: 'absolute', top: -11, left: 42, zIndex: 5 }} />
+          <PaperClip rotate={-6} style={{ position: 'absolute', top: -18, left: 48, zIndex: 5 }} />
           <RegistrationMarks />
 
           {/* Workbench Header & Tactile Folder Tabs */}
@@ -216,30 +217,11 @@ export function CitizenPortal() {
             }}
           >
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span className="aura-mono" style={{ color: 'var(--aura-accent)' }}>
-                  01 · Citizen Ledger Desk
-                </span>
-                <span
-                  className="aura-mono"
-                  style={{
-                    background: 'var(--aura-paper)',
-                    border: '1px solid var(--aura-line)',
-                    borderRadius: 'var(--radius-pill)',
-                    padding: '2px 10px',
-                    fontSize: '0.72rem',
-                    color: 'var(--aura-ink)',
-                  }}
-                >
-                  {consoleState.phase === 'done'
-                    ? 'Docket stamped'
-                    : consoleState.phase === 'thinking'
-                    ? 'AI parsing…'
-                    : 'Ready for intake'}
-                </span>
-              </div>
-              <h2 className="aura-card-title" style={{ marginTop: 8 }}>
-                File, endorse, or trace a civic docket
+              <span className="aura-mono" style={{ color: 'var(--aura-accent)', fontSize: '0.74rem' }}>
+                CITIZEN DESK
+              </span>
+              <h2 className="aura-card-title" style={{ marginTop: 6 }}>
+                File or track a complaint
               </h2>
             </div>
 
@@ -257,8 +239,8 @@ export function CitizenPortal() {
               }}
             >
               {[
-                { id: 'submit' as const, label: 'Lodge grievance', Icon: FileText },
-                { id: 'track' as const, label: 'Track docket', Icon: Search },
+                { id: 'submit' as const, label: 'File Complaint', Icon: FileText },
+                { id: 'track' as const, label: 'Track Status', Icon: Search },
               ].map(({ id, label, Icon }) => {
                 const active = activeTab === id;
                 return (
@@ -335,105 +317,94 @@ export function CitizenPortal() {
             </div>
           </div>
 
-          {/* Live Status Strip inside Workbench */}
+          {/* View Ticket Action (always visible; prompts to submit if no application yet) */}
           <div
             style={{
-              marginTop: 18,
+              marginTop: 14,
               display: 'flex',
-              flexWrap: 'wrap',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
+              justifyContent: 'flex-end',
             }}
           >
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <LabelTagCard code="VOICE" label="22 Indian dialects" />
-              <LabelTagCard code="NER" label="Auto ward + urgency" />
-            </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-              <button
-                type="button"
-                onClick={() => {
-                  playClick();
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                if (consoleState.phase === 'done' && consoleState.result) {
                   setIsSampleReceiptOpen(true);
-                }}
-                className="aura-mono"
-                style={{
-                  padding: '7px 14px',
-                  borderRadius: 'var(--radius-pill)',
-                  border: '1px solid var(--aura-accent)',
-                  background: 'var(--aura-paper)',
-                  color: 'var(--aura-accent)',
-                  fontSize: '0.78rem',
-                  cursor: 'pointer',
-                }}
-              >
-                Preview sample receipt →
-              </button>
-              <span className="aura-hand" style={{ color: 'var(--aura-muted)', fontSize: '1.35rem' }}>
-                <Sparkles size={14} style={{ display: 'inline', marginRight: 6, color: 'var(--aura-accent)' }} />
-                Every submission stamps a real tracking ID
+                } else {
+                  showToast('Please submit a complaint first to view your ticket.', 'info');
+                  setActiveTab('submit');
+                  window.setTimeout(() => document.getElementById('complaint-text')?.focus(), 80);
+                }
+              }}
+              className="aura-mono"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 7,
+                padding: '8px 16px',
+                borderRadius: 'var(--radius-pill)',
+                border: '1px solid var(--aura-accent)',
+                background:
+                  consoleState.phase === 'done' && consoleState.result
+                    ? 'var(--aura-accent)'
+                    : 'var(--aura-paper)',
+                color:
+                  consoleState.phase === 'done' && consoleState.result
+                    ? '#FFFFFF'
+                    : 'var(--aura-accent)',
+                fontSize: '0.78rem',
+                fontWeight: 500,
+                cursor: 'pointer',
+                boxShadow:
+                  consoleState.phase === 'done' && consoleState.result
+                    ? '0 6px 18px rgba(201, 72, 44, 0.2)'
+                    : 'none',
+              }}
+            >
+              <Ticket size={14} />
+              <span>
+                {consoleState.phase === 'done' && consoleState.result
+                  ? `View Ticket (${consoleState.result.tracking_id}) →`
+                  : 'View Ticket →'}
               </span>
-            </div>
+            </button>
           </div>
 
           {/* Active Workbench Content */}
           <div style={{ marginTop: 22 }}>
-            <div
-              className="citizen-grid"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: activeTab === 'track' ? '1fr' : 'minmax(0, 1.15fr) minmax(0, 1fr)',
-                gap: 24,
-                alignItems: 'start',
-              }}
-            >
-              {activeTab === 'submit' && (
-                <div className="citizen-panel">
-                  <ComplaintForm onConsoleUpdate={setConsoleState} />
-                </div>
-              )}
-
+            {activeTab === 'submit' ? (
+              <div style={{ maxWidth: 820, marginInline: 'auto', width: '100%' }}>
+                <ComplaintForm onConsoleUpdate={setConsoleState} />
+              </div>
+            ) : (
               <div
-                className="citizen-panel"
                 style={{
+                  maxWidth: 880,
+                  marginInline: 'auto',
+                  width: '100%',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 20,
-                  maxWidth: activeTab === 'track' ? 760 : undefined,
-                  marginInline: activeTab === 'track' ? 'auto' : undefined,
-                  width: '100%',
                 }}
               >
-                <AiConsole state={consoleState} />
                 <TrackComplaint />
+                <AiConsole state={consoleState} />
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* Modals */}
       <QuickSOSModal isOpen={isSosOpen} onClose={() => setIsSosOpen(false)} />
-      <GrievanceReceiptModal
-        isOpen={isSampleReceiptOpen}
-        onClose={() => setIsSampleReceiptOpen(false)}
-        wardName="Jaipur Ward 14"
-        complaint={{
-          id: 409,
-          tracking_id: 'JS-2026-409',
-          ward_id: 14,
-          raw_text: 'Subah se paani nahi aa raha, gali 4 mein pipe phoota hai.',
-          category: 'Water Supply',
-          urgency: 86,
-          confidence: 97,
-          status: 'under_review',
-          language: 'hi',
-          channel: 'voice',
-          upvote_count: 18,
-          created_at: new Date().toISOString(),
-        }}
-      />
+      {consoleState.result && (
+        <GrievanceReceiptModal
+          isOpen={isSampleReceiptOpen}
+          onClose={() => setIsSampleReceiptOpen(false)}
+          complaint={consoleState.result}
+        />
+      )}
 
       {/* ══ ACT 3: HOW IT WORKS & CRAFT STORYTELLING ═══════════════════════════ */}
       {/* 4. Scroll-Drawn Stitch Journey (3-Step Automated Civic Pipeline) */}

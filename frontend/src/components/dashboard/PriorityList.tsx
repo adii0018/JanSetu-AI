@@ -46,38 +46,28 @@ function PriorityRowItem({ row, index }: { row: PriorityRow; index: number }) {
   };
 
   let rankContent = `${index + 1}`;
-  let bgHover = '#F8FAFC';
 
   if (index === 0) {
-    rankBadgeStyle = { ...rankBadgeStyle, background: '#FEF3C7', color: '#D97706', border: '1px solid #FCD34D' };
+    rankBadgeStyle = { ...rankBadgeStyle, background: 'var(--aura-tint-butter)', color: 'var(--aura-ink)', border: '1px solid var(--aura-accent)' };
     rankContent = '🥇';
-    bgHover = '#FFFBEB';
   } else if (index === 1) {
-    rankBadgeStyle = { ...rankBadgeStyle, background: '#F1F5F9', color: '#475569', border: '1px solid #CBD5E1' };
+    rankBadgeStyle = { ...rankBadgeStyle, background: 'var(--pastel-sky)', color: 'var(--aura-ink)', border: '1px solid var(--aura-line)' };
     rankContent = '🥈';
   } else if (index === 2) {
-    rankBadgeStyle = { ...rankBadgeStyle, background: '#FFEDD5', color: '#C2410C', border: '1px solid #FDBA74' };
+    rankBadgeStyle = { ...rankBadgeStyle, background: 'var(--pastel-peach)', color: 'var(--aura-ink)', border: '1px solid var(--aura-line)' };
     rankContent = '🥉';
   } else {
-    rankBadgeStyle = { ...rankBadgeStyle, background: 'var(--leaf-pale)', color: 'var(--deep-moss)', border: '1px solid var(--border)' };
+    rankBadgeStyle = { ...rankBadgeStyle, background: 'var(--aura-cream)', color: 'var(--aura-ink)', border: '1px solid var(--aura-line)' };
   }
 
   return (
     <div
       style={{
-        padding: '0.65rem 0.85rem',
-        borderRadius: '12px',
-        background: index === 0 ? '#FFFBEB' : '#FFFFFF',
-        border: index === 0 ? '1px solid #FCD34D' : '1px solid var(--border)',
-        transition: 'all 160ms ease',
-      }}
-      onMouseEnter={(e) => {
-        (e.currentTarget as HTMLDivElement).style.background = bgHover;
-        (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-1px)';
-      }}
-      onMouseLeave={(e) => {
-        (e.currentTarget as HTMLDivElement).style.background = index === 0 ? '#FFFBEB' : '#FFFFFF';
-        (e.currentTarget as HTMLDivElement).style.transform = 'none';
+        padding: '0.75rem 0.95rem',
+        borderRadius: 16,
+        background: index === 0 ? 'var(--aura-tint-butter)' : 'var(--aura-paper)',
+        border: index === 0 ? '1px solid var(--aura-accent)' : '1px solid var(--aura-line)',
+        transition: 'transform 160ms ease, border-color 160ms ease',
       }}
     >
       {/* Row header */}
@@ -87,9 +77,9 @@ function PriorityRowItem({ row, index }: { row: PriorityRow; index: number }) {
           <span
             style={{
               fontFamily: 'var(--font-body)',
-              fontWeight: 650,
-              fontSize: '0.875rem',
-              color: 'var(--ink)',
+              fontWeight: 600,
+              fontSize: '0.9rem',
+              color: 'var(--aura-ink)',
               overflow: 'hidden',
               textOverflow: 'ellipsis',
               whiteSpace: 'nowrap',
@@ -98,7 +88,7 @@ function PriorityRowItem({ row, index }: { row: PriorityRow; index: number }) {
             {row.ward_name}
           </span>
           {index === 0 && (
-            <span style={{ fontSize: '0.65rem', fontWeight: 700, background: '#D97706', color: '#FFFFFF', padding: '0.15rem 0.45rem', borderRadius: 10, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+            <span className="aura-mono" style={{ fontSize: '0.64rem', fontWeight: 600, background: 'var(--aura-accent)', color: 'var(--aura-paper)', padding: '0.16rem 0.5rem', borderRadius: 999, letterSpacing: '0.04em' }}>
               TOP PRIORITY
             </span>
           )}
@@ -109,21 +99,21 @@ function PriorityRowItem({ row, index }: { row: PriorityRow; index: number }) {
           <span
             style={{
               fontFamily: 'var(--font-display)',
-              fontWeight: 700,
-              fontSize: '1.1rem',
-              color: index === 0 ? '#D97706' : 'var(--ink)',
+              fontWeight: 400,
+              fontSize: '1.25rem',
+              color: index === 0 ? 'var(--aura-accent)' : 'var(--aura-ink)',
               letterSpacing: '-0.02em',
             }}
           >
             {Math.round(row.priority_score)}
           </span>
-          <span style={{ fontSize: '0.68rem', color: 'var(--ink-soft)', marginLeft: 3 }}>pts</span>
+          <span className="aura-mono" style={{ fontSize: '0.68rem', color: 'var(--aura-muted)', marginLeft: 3 }}>pts</span>
         </div>
       </div>
 
       {/* Segmented bar */}
       <div
-        style={{ display: 'flex', height: 6, borderRadius: 4, overflow: 'hidden', background: '#F1F5F9', gap: 1 }}
+        style={{ display: 'flex', height: 6, borderRadius: 4, overflow: 'hidden', background: 'var(--aura-cream)', gap: 1 }}
         role="img"
         aria-label={`Priority breakdown: demand ${Math.round(row.demand_score)}, infra gap ${row.infra_gap}, budget gap ${row.budget_gap}`}
       >
@@ -133,9 +123,9 @@ function PriorityRowItem({ row, index }: { row: PriorityRow; index: number }) {
       </div>
 
       {/* Compact Caption Metrics */}
-      <div style={{ marginTop: '0.3rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.72rem', color: 'var(--ink-soft)' }}>
-        <span>📋 <b>{row.complaint_count}</b> complaints</span>
-        <div style={{ display: 'flex', gap: '0.6rem' }}>
+      <div className="aura-mono" style={{ marginTop: '0.35rem', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.7rem', color: 'var(--aura-muted)', flexWrap: 'wrap', gap: 6 }}>
+        <span><b>{row.complaint_count}</b> complaints</span>
+        <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
           <span style={{ color: SEGMENT_COLORS.demand }}>Demand: <b>{Math.round(row.demand_score)}</b></span>
           <span style={{ color: SEGMENT_COLORS.infra }}>Infra Gap: <b>{row.infra_gap}</b></span>
           <span style={{ color: SEGMENT_COLORS.budget }}>Budget Gap: <b>{row.budget_gap}</b></span>
@@ -158,17 +148,17 @@ export function PriorityList({ rows, loading, error, onRetry }: PriorityListProp
 
   const visibleRows = useMemo(() => {
     if (showAll || searchTerm.trim()) return filteredRows;
-    return filteredRows.slice(0, 5); // Default show Top 5 to keep height compact!
+    return filteredRows.slice(0, 5);
   }, [filteredRows, showAll, searchTerm]);
 
   return (
-    <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', background: '#FFFFFF', borderRadius: 20, padding: '1.25rem', border: '1px solid var(--border)' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem', background: 'var(--aura-tile)', borderRadius: 24, padding: '1.35rem', border: '1px solid var(--aura-line)', boxShadow: 'var(--shadow-aura)', color: 'var(--aura-ink)' }}>
       {/* Header */}
       <div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
           <div>
-            <div className="eyebrow" style={{ marginBottom: '0.2rem', color: 'var(--deep-moss)' }}>Priority Ranking By Area</div>
-            <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.2rem', color: 'var(--ink)', letterSpacing: '-0.02em', margin: 0 }}>
+            <div className="aura-mono" style={{ marginBottom: 4, color: 'var(--aura-accent)', fontSize: '0.72rem' }}>PRIORITY RANKING BY AREA</div>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontWeight: 400, fontSize: '1.45rem', color: 'var(--aura-ink)', letterSpacing: '-0.02em', margin: 0 }}>
               Investment Priorities
             </h2>
           </div>
@@ -180,14 +170,14 @@ export function PriorityList({ rows, loading, error, onRetry }: PriorityListProp
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.3rem',
-              padding: '0.25rem 0.6rem',
-              borderRadius: 12,
-              background: showFormulaInfo ? 'var(--leaf-pale)' : '#F8FAFC',
-              border: '1px solid var(--border)',
-              color: 'var(--ink-soft)',
+              gap: '0.35rem',
+              padding: '0.32rem 0.75rem',
+              borderRadius: 999,
+              background: showFormulaInfo ? 'var(--aura-sage)' : 'var(--aura-paper)',
+              border: '1px solid var(--aura-line)',
+              color: 'var(--aura-ink)',
               fontSize: '0.75rem',
-              fontWeight: 600,
+              fontWeight: 500,
               cursor: 'pointer',
             }}
           >
@@ -198,11 +188,11 @@ export function PriorityList({ rows, loading, error, onRetry }: PriorityListProp
 
         {/* Formula Explainer Banner */}
         {showFormulaInfo && (
-          <div style={{ marginTop: '0.65rem', padding: '0.65rem 0.85rem', borderRadius: 10, background: '#F8FAFC', border: '1px solid var(--border)', fontSize: '0.78rem', color: 'var(--ink)' }}>
-            <div style={{ fontWeight: 650, marginBottom: '0.2rem', color: 'var(--deep-moss)' }}>
-              🧮 Multi-Criteria Decision Analysis (MCDA) Scoring Model:
+          <div style={{ marginTop: '0.7rem', padding: '0.75rem 0.95rem', borderRadius: 14, background: 'var(--aura-cream)', border: '1px solid var(--aura-line)', fontSize: '0.78rem', color: 'var(--aura-ink)' }}>
+            <div style={{ fontWeight: 600, marginBottom: '0.25rem', color: 'var(--aura-accent)' }}>
+              Multi-Criteria Decision Analysis (MCDA) Scoring Model
             </div>
-            <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', background: '#FFFFFF', padding: '0.35rem 0.6rem', borderRadius: 6, border: '1px solid var(--border)', marginTop: 4 }}>
+            <div className="aura-mono" style={{ fontSize: '0.75rem', background: 'var(--aura-paper)', padding: '0.4rem 0.65rem', borderRadius: 8, border: '1px solid var(--aura-line)', marginTop: 4 }}>
               Score = (Demand × 45%) + (Infra Gap × 30%) + (Budget Gap × 25%)
             </div>
           </div>
@@ -212,19 +202,20 @@ export function PriorityList({ rows, loading, error, onRetry }: PriorityListProp
       {/* Search Input Box */}
       {!loading && !error && rows.length > 0 && (
         <div style={{ position: 'relative' }}>
-          <Search size={14} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--ink-soft)' }} />
+          <Search size={14} style={{ position: 'absolute', left: '0.85rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--aura-muted)' }} />
           <input
             type="text"
-            placeholder="Search area, city or ward..."
+            placeholder="Search area, city or ward…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             style={{
               width: '100%',
-              padding: '0.45rem 0.75rem 0.45rem 2.2rem',
-              fontSize: '0.8125rem',
-              borderRadius: 10,
-              border: '1px solid var(--border)',
-              background: '#F8FAFC',
+              padding: '0.52rem 0.85rem 0.52rem 2.3rem',
+              fontSize: '0.84rem',
+              borderRadius: 999,
+              border: '1px solid var(--aura-line)',
+              background: 'var(--aura-paper)',
+              color: 'var(--aura-ink)',
               outline: 'none',
               fontFamily: 'var(--font-body)',
             }}
@@ -244,19 +235,21 @@ export function PriorityList({ rows, loading, error, onRetry }: PriorityListProp
       {error && <ErrorState message={error} onRetry={onRetry} />}
 
       {!loading && !error && rows.length === 0 && (
-        <p style={{ color: 'var(--ink-soft)', textAlign: 'center', padding: '1.5rem 0', fontSize: '0.85rem' }}>No ward priority data available.</p>
+        <p style={{ color: 'var(--aura-muted)', textAlign: 'center', padding: '1.5rem 0', fontSize: '0.85rem' }}>No ward priority data available.</p>
       )}
 
       {/* List Container with Controlled Compact Scrollable Height */}
       {!loading && !error && filteredRows.length > 0 && (
         <>
           <div
+            data-lenis-prevent="true"
             style={{
               display: 'flex',
               flexDirection: 'column',
-              gap: '0.5rem',
+              gap: '0.55rem',
               maxHeight: showAll ? '480px' : 'none',
               overflowY: showAll ? 'auto' : 'visible',
+              overscrollBehavior: 'contain',
               paddingRight: showAll ? 4 : 0,
             }}
           >
@@ -272,19 +265,18 @@ export function PriorityList({ rows, loading, error, onRetry }: PriorityListProp
               onClick={() => setShowAll(!showAll)}
               style={{
                 width: '100%',
-                padding: '0.45rem',
-                borderRadius: 10,
-                background: 'var(--leaf-pale)',
-                border: '1px solid var(--leaf-light)',
-                color: 'var(--deep-moss)',
-                fontWeight: 650,
-                fontSize: '0.78125rem',
+                padding: '0.55rem',
+                borderRadius: 999,
+                background: 'var(--aura-sage)',
+                border: '1px solid var(--aura-line)',
+                color: 'var(--aura-ink)',
+                fontWeight: 500,
+                fontSize: '0.8rem',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 gap: '0.35rem',
-                transition: 'background 160ms ease',
               }}
             >
               {showAll ? (
@@ -296,8 +288,8 @@ export function PriorityList({ rows, loading, error, onRetry }: PriorityListProp
           )}
 
           {/* Legend */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', paddingTop: '0.6rem', borderTop: '1px solid var(--border)', marginTop: '0.2rem' }}>
-            <span style={{ fontSize: '0.72rem', color: 'var(--ink-soft)', fontWeight: 600 }}>Breakdown Legend:</span>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', paddingTop: '0.65rem', borderTop: '1px solid var(--aura-line)', marginTop: '0.2rem' }}>
+            <span className="aura-mono" style={{ fontSize: '0.7rem', color: 'var(--aura-muted)' }}>BREAKDOWN LEGEND:</span>
             <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               {[
                 { label: 'Demand (45%)', color: SEGMENT_COLORS.demand },
@@ -306,7 +298,7 @@ export function PriorityList({ rows, loading, error, onRetry }: PriorityListProp
               ].map(({ label, color }) => (
                 <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                   <div style={{ width: 8, height: 8, borderRadius: 2, background: color }} aria-hidden="true" />
-                  <span style={{ fontSize: '0.72rem', color: 'var(--ink-soft)', fontFamily: 'var(--font-body)', fontWeight: 500 }}>{label}</span>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--aura-muted)', fontFamily: 'var(--font-body)', fontWeight: 500 }}>{label}</span>
                 </div>
               ))}
             </div>

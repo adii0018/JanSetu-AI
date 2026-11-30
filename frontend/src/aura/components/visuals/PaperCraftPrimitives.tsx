@@ -114,6 +114,54 @@ export function WashiTape({
 }
 
 /**
+ * PaperClip — Classic U-shaped metallic / clay paperclip pinned onto a card's top edge.
+ */
+export function PaperClip({
+  rotate = -6,
+  size = 42,
+  color = 'var(--aura-accent, #C9482C)',
+  style,
+}: {
+  rotate?: number;
+  size?: number;
+  color?: string;
+  style?: React.CSSProperties;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 40 48"
+      fill="none"
+      style={{
+        rotate: `${rotate}deg`,
+        pointerEvents: 'none',
+        overflow: 'visible',
+        filter: 'drop-shadow(0 3px 4px rgba(26, 24, 22, 0.18))',
+        ...style,
+      }}
+    >
+      {/* Outer U-loop */}
+      <path
+        d="M14 14 V33 C14 38.5 18.5 43 24 43 C29.5 43 34 38.5 34 33 V12 C34 7 29.8 3 24.8 3 C19.8 3 16 7 16 12 V30 C16 33.3 18.7 36 22 36 C25.3 36 28 33.3 28 30 V13"
+        stroke={color}
+        strokeWidth="3.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Subtle metallic highlight */}
+      <path
+        d="M14 14 V33 C14 38.5 18.5 43 24 43 C29.5 43 34 38.5 34 33 V12 C34 7 29.8 3 24.8 3"
+        stroke="rgba(255, 255, 255, 0.45)"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/**
  * RegistrationMarks — Printmaker's corner crop marks for a single featured section.
  */
 export function RegistrationMarks({ color = 'var(--aura-line-strong)' }: { color?: string }) {

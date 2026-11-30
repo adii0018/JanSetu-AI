@@ -84,13 +84,15 @@ function useTypingLines(
 export function AiConsole({ state }: AiConsoleProps) {
   const { phase, result, errorMsg } = state;
   const visibleLines = useTypingLines(phase, result);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const consoleBodyRef = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [visibleLines]);
+    if (consoleBodyRef.current && (phase === 'thinking' || phase === 'done')) {
+      consoleBodyRef.current.scrollTop = consoleBodyRef.current.scrollHeight;
+    }
+  }, [visibleLines, phase]);
 
   const handleCopyId = () => {
     if (!result?.tracking_id) return;
@@ -105,16 +107,16 @@ export function AiConsole({ state }: AiConsoleProps) {
   return (
     <div
       style={{
-        background: '#132517',
-        border: '1.5px solid rgba(111, 191, 115, 0.3)',
-        borderRadius: 20,
+        background: 'var(--pastel-lavender)',
+        border: '1px solid var(--aura-line)',
+        borderRadius: 24,
         padding: '1.25rem',
-        boxShadow: '0 12px 36px rgba(19, 37, 23, 0.45)',
+        boxShadow: 'var(--shadow-aura)',
         display: 'flex',
         flexDirection: 'column',
         gap: '1rem',
-        minHeight: 460,
-        color: '#fff',
+        minHeight: 360,
+        color: 'var(--aura-ink)',
       }}
     >
       {/* Header */}
@@ -124,30 +126,28 @@ export function AiConsole({ state }: AiConsoleProps) {
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '0.5rem',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
+          borderBottom: '1px solid var(--aura-line)',
           paddingBottom: '0.875rem',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Terminal size={16} color="var(--leaf)" aria-hidden="true" />
+          <Terminal size={16} color="var(--aura-accent)" aria-hidden="true" />
           <span
+            className="aura-mono"
             style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.78125rem',
-              color: 'var(--leaf-light)',
-              fontWeight: 600,
-              letterSpacing: '0.06em',
-              textTransform: 'uppercase',
+              fontSize: '0.78rem',
+              color: 'var(--aura-ink)',
+              fontWeight: 500,
             }}
           >
-            AI Reasoning — live trace
+            AI dispatch trace
           </span>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.375rem' }}>
           {isThinking && (
-            <span style={{ fontSize: '0.72rem', color: 'var(--leaf)', fontFamily: 'var(--font-mono)' }}>
-              Executing AI Pipeline…
+            <span className="aura-mono" style={{ fontSize: '0.72rem', color: 'var(--aura-accent)' }}>
+              Parsing…
             </span>
           )}
           <div
@@ -156,31 +156,112 @@ export function AiConsole({ state }: AiConsoleProps) {
               width: 8,
               height: 8,
               borderRadius: '50%',
-              background: isThinking ? 'var(--leaf)' : phase === 'done' ? '#4ADE80' : 'rgba(255,255,255,0.3)',
-              boxShadow: isThinking ? '0 0 10px #6FBF73' : 'none',
+              background: isThinking ? 'var(--aura-accent)' : phase === 'done' ? 'var(--aura-accent)' : 'var(--aura-line-strong)',
             }}
           />
         </div>
       </div>
 
+      {/* Animated Craft Cat — AI Voice Reader Companion (Pastel Peach) */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 14,
+          padding: '10px 14px',
+          background: 'var(--pastel-peach)',
+          borderRadius: 16,
+          border: '1px solid var(--aura-line)',
+        }}
+      >
+        <svg
+          width="46"
+          height="46"
+          viewBox="0 0 64 64"
+          fill="none"
+          aria-hidden="true"
+          style={{ flexShrink: 0 }}
+        >
+          {/* Tail wagging */}
+          <path
+            d="M48 48 Q58 42 54 30"
+            stroke="var(--aura-accent)"
+            strokeWidth="3"
+            strokeLinecap="round"
+            style={{ transformOrigin: '48px 48px', animation: 'catTailWag 2.8s ease-in-out infinite' }}
+          />
+          {/* Cat head & ears */}
+          <path
+            d="M14 26 L18 10 L28 20 H36 L46 10 L50 26 C53 34 48 50 32 50 C16 50 11 34 14 26 Z"
+            fill="var(--aura-tile)"
+            stroke="var(--aura-ink)"
+            strokeWidth="2.2"
+            strokeLinejoin="round"
+          />
+          {/* Inner ears */}
+          <path d="M19 15 L24 20 L18 22 Z" fill="var(--aura-blush)" />
+          <path d="M45 15 L40 20 L46 22 Z" fill="var(--aura-blush)" />
+          {/* Blinking eyes */}
+          <circle cx="25" cy="31" r="2.5" fill="var(--aura-ink)" style={{ transformOrigin: '25px 31px', animation: 'catBlink 4s infinite' }} />
+          <circle cx="39" cy="31" r="2.5" fill="var(--aura-ink)" style={{ transformOrigin: '39px 31px', animation: 'catBlink 4s infinite' }} />
+          {/* Nose & speaking mouth */}
+          <polygon points="30,36 34,36 32,38.5" fill="var(--aura-accent)" />
+          <path
+            d={isThinking || phase === 'done' ? 'M28 41 Q32 46 36 41' : 'M28 41 Q32 43 36 41'}
+            stroke="var(--aura-ink)"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+        </svg>
+
+        <div style={{ flex: 1 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span className="aura-mono" style={{ fontSize: '0.74rem', color: 'var(--aura-accent)', fontWeight: 500 }}>
+              AI Voice Reader · Smart Voice
+            </span>
+          </div>
+          <div style={{ fontSize: '0.84rem', color: 'var(--aura-ink)', marginTop: 2 }}>
+            {isThinking
+              ? '“Listening & stitching your ward docket…”'
+              : phase === 'done'
+              ? '“Docket ready! Tap Read Aloud below for native audio.”'
+              : '“Spoken audio feedback in citizen’s native language.”'}
+          </div>
+        </div>
+        <style>{`
+          @keyframes catBlink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.1); }
+          }
+          @keyframes catTailWag {
+            0%, 100% { transform: rotate(-6deg); }
+            50% { transform: rotate(8deg); }
+          }
+        `}</style>
+      </div>
+
       {/* Console body */}
       <div
+        ref={consoleBodyRef}
         style={{
           flex: 1,
           maxHeight: 220,
           overflowY: 'auto',
           fontFamily: 'var(--font-mono)',
-          fontSize: '0.8125rem',
-          lineHeight: 1.8,
+          fontSize: '0.8rem',
+          lineHeight: 1.75,
           display: 'flex',
           flexDirection: 'column',
           gap: '0.25rem',
-          paddingRight: '0.25rem',
+          background: 'var(--aura-tile)',
+          border: '1px dashed var(--aura-line-strong)',
+          borderRadius: 14,
+          padding: '0.9rem 1rem',
         }}
       >
         {phase === 'idle' && (
-          <div style={{ padding: '2rem 0', textAlign: 'center', color: 'rgba(255,255,255,0.35)', fontStyle: 'italic', fontSize: '0.875rem' }}>
-            ⚡ Enter a complaint on the left to see live AI classification &amp; priority scoring trace…
+          <div style={{ padding: '1.5rem 0', textAlign: 'center', color: 'var(--aura-muted)', fontStyle: 'italic', fontSize: '0.85rem' }}>
+            Submit a grievance on the left to watch live AI entity extraction &amp; priority scoring…
           </div>
         )}
 
@@ -192,14 +273,14 @@ export function AiConsole({ state }: AiConsoleProps) {
               flexDirection: 'column',
               gap: '0.5rem',
               padding: '0.875rem 1rem',
-              background: 'rgba(214,69,69,0.18)',
-              border: '1px solid rgba(214,69,69,0.35)',
+              background: 'var(--aura-blush)',
+              border: '1px solid var(--aura-accent)',
               borderRadius: 12,
-              color: '#FF9E9E',
+              color: 'var(--aura-accent)',
             }}
           >
             <span style={{ fontWeight: 600 }}>✗ Submission failed</span>
-            <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem' }}>{errorMsg}</span>
+            <span style={{ color: 'var(--aura-muted)', fontSize: '0.75rem' }}>{errorMsg}</span>
           </div>
         )}
 
@@ -212,10 +293,10 @@ export function AiConsole({ state }: AiConsoleProps) {
                 key={i}
                 style={{
                   color: isSuccess
-                    ? '#4ADE80'
+                    ? 'var(--aura-accent)'
                     : isResult
-                    ? 'var(--leaf-pale)'
-                    : 'rgba(255,255,255,0.55)',
+                    ? 'var(--aura-ink)'
+                    : 'var(--aura-muted)',
                   fontWeight: isSuccess ? 600 : 400,
                 }}
               >
@@ -223,8 +304,6 @@ export function AiConsole({ state }: AiConsoleProps) {
               </div>
             );
           })}
-
-        <div ref={bottomRef} />
       </div>
 
       {/* Result reveal */}

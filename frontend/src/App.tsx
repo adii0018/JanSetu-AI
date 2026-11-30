@@ -3,7 +3,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuraProvider } from './aura/AuraContext';
 import { AuraNavbar } from './aura/components/nav/AuraNavbar';
 import { AuraFooter } from './aura/components/conversion/AuraConversion';
-import { PaperGrainOverlay, CustomCursor } from './aura/components/visuals/PaperCraftPrimitives';
+import { PaperGrainOverlay } from './aura/components/visuals/PaperCraftPrimitives';
 import { BackToTop } from './aura/components/interactions/Buttons';
 import { CitizenPortal } from './pages/CitizenPortal';
 import { UserProfile } from './pages/UserProfile';
@@ -28,7 +28,6 @@ export default function App() {
       >
         <AuthProvider>
           <PaperGrainOverlay />
-          <CustomCursor />
           <PageLoader />
           <ToastProvider>
             <PWAUpdatePrompt />

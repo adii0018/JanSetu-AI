@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { Search, ThumbsUp, CheckCircle, AlertCircle, Loader2, Copy, Check, FileText } from 'lucide-react';
+import {
+  Search,
+  ThumbsUp,
+  CheckCircle,
+  AlertCircle,
+  Loader2,
+  Copy,
+  Check,
+  FileText,
+  ArrowRight,
+} from 'lucide-react';
 import { getComplaintByTrackingId, upvoteComplaint } from '../../services/api';
 import type { Complaint } from '../../services/types';
 import { playClick, playTick } from '../../utils/sounds';
@@ -15,18 +25,11 @@ const CATEGORY_EMOJI: Record<string, string> = {
   'Other': '📌',
 };
 
-const STATUS_COLORS: Record<string, string> = {
-  submitted: 'var(--moss)',
-  under_review: '#D97706',
-  approved: 'var(--deep-moss)',
-  resolved: 'var(--deep-moss)',
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  submitted: 'Submitted ✅',
-  under_review: 'Under Review 🔍',
-  approved: 'Approved 🎉',
-  resolved: 'Resolved 🏆',
+const STATUS_BADGE: Record<string, { label: string; bg: string; color: string }> = {
+  submitted: { label: 'Submitted', bg: 'var(--pastel-sky)', color: 'var(--aura-ink)' },
+  under_review: { label: 'Under Review', bg: 'var(--aura-tint-butter)', color: 'var(--aura-ink)' },
+  approved: { label: 'Approved', bg: 'var(--pastel-mint)', color: 'var(--aura-ink)' },
+  resolved: { label: 'Resolved', bg: 'var(--aura-sage)', color: 'var(--aura-ink)' },
 };
 
 export function TrackComplaint() {
@@ -39,6 +42,7 @@ export function TrackComplaint() {
   const [upvoteCount, setUpvoteCount] = useState(0);
   const [idCopied, setIdCopied] = useState(false);
   const [showReceipt, setShowReceipt] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   const handleCopyId = () => {
     if (!complaint?.tracking_id) return;
@@ -86,131 +90,104 @@ export function TrackComplaint() {
   };
 
   const emoji = complaint ? (CATEGORY_EMOJI[complaint.category] ?? '📌') : '';
+  const statusInfo = complaint
+    ? STATUS_BADGE[complaint.status] ?? { label: complaint.status, bg: 'var(--aura-oat)', color: 'var(--aura-ink)' }
+    : null;
 
   return (
     <div
       style={{
-        background: 'var(--pastel-mint)',
+        background: 'linear-gradient(180deg, var(--pastel-mint) 0%, var(--aura-paper) 42%)',
         border: '1px solid var(--aura-line)',
-        borderRadius: 24,
-        padding: '1.35rem',
-        boxShadow: 'var(--shadow-aura)',
-        position: 'relative',
+        borderRadius: 26,
+        padding: '1.5rem',
+        boxShadow: '0 16px 44px rgba(26, 24, 22, 0.06)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1rem',
       }}
     >
-      {/* Vending / Ticket Dispenser Top Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: '1rem' }}>
-        <div>
-          <span className="aura-mono" style={{ color: 'var(--aura-accent)', fontSize: '0.74rem' }}>
-            Ticket dispenser · Docket tracker
-          </span>
-          <h2
-            style={{
-              fontFamily: 'var(--font-body)',
-              fontWeight: 500,
-              fontSize: '1.25rem',
-              color: 'var(--aura-ink)',
-              marginTop: 4,
-            }}
-          >
-            Dispense &amp; track a complaint
-          </h2>
-          <p style={{ fontSize: '0.84rem', color: 'var(--aura-muted)', margin: 0, marginTop: '0.25rem' }}>
-            Insert your tracking ID (e.g. JS-12345) into the slot to dispense your live ward ticket.
-          </p>
-        </div>
-        <span
-          className="aura-mono"
+      {/* Minimal Serif Header */}
+      <div>
+        <h3
           style={{
-            background: 'var(--pastel-mint-pill)',
-            border: '1px solid var(--aura-line)',
-            padding: '4px 10px',
-            borderRadius: 999,
-            fontSize: '0.7rem',
+            fontFamily: 'var(--font-display)',
+            fontWeight: 400,
+            fontSize: '1.55rem',
+            letterSpacing: '-0.02em',
             color: 'var(--aura-ink)',
-            flexShrink: 0,
+            margin: 0,
+            lineHeight: 1.1,
           }}
         >
-          SLOT READY
-        </span>
+          Track Your Complaint
+        </h3>
+        <p style={{ fontSize: '0.86rem', color: 'var(--aura-muted)', margin: '5px 0 0' }}>
+          Enter your Tracking ID (e.g. JS-12345) for live status.
+        </p>
       </div>
 
-      {/* Tactile Vending Slot Form */}
+      {/* Floating Spotlight Search Pill */}
       <form
         onSubmit={handleSearch}
         style={{
           display: 'flex',
+          alignItems: 'center',
           gap: '0.5rem',
-          marginBottom: '0.85rem',
-          padding: 6,
-          borderRadius: 'var(--radius-pill)',
-          background: 'var(--aura-tile)',
-          border: '1.5px solid var(--aura-line-strong)',
+          padding: '6px 6px 6px 14px',
+          borderRadius: 999,
+          background: 'var(--aura-paper)',
+          border: `1.5px solid ${focused ? 'var(--aura-accent)' : 'var(--aura-line-strong)'}`,
+          boxShadow: focused ? '0 10px 26px rgba(201, 72, 44, 0.08)' : '0 6px 20px rgba(26, 24, 22, 0.04)',
+          transition: 'border-color 180ms ease, box-shadow 180ms ease',
         }}
       >
-        <div style={{ position: 'relative', flex: 1 }}>
-          <input
-            id="tracking-id-input"
-            type="text"
-            value={trackingId}
-            onChange={(e) => setTrackingId(e.target.value)}
-            placeholder="Insert ID e.g. JS-12345"
-            style={{
-              width: '100%',
-              padding: '0.6rem 0.875rem 0.6rem 2.4rem',
-              border: 'none',
-              borderRadius: 'var(--radius-pill)',
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.9rem',
-              color: 'var(--aura-ink)',
-              background: 'var(--aura-tile)',
-              outline: 'none',
-            }}
-          />
-          <Search
-            size={15}
-            style={{
-              position: 'absolute',
-              left: '0.875rem',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'var(--aura-accent)',
-              pointerEvents: 'none',
-            }}
-          />
-        </div>
+        <Search size={16} color="var(--aura-muted)" style={{ flexShrink: 0 }} />
+        <input
+          id="tracking-id-input"
+          type="text"
+          value={trackingId}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(e) => setTrackingId(e.target.value)}
+          placeholder="e.g. JS-12345"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            border: 'none',
+            background: 'transparent',
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.9rem',
+            color: 'var(--aura-ink)',
+            outline: 'none',
+          }}
+        />
         <button
           type="submit"
           disabled={loading || !trackingId.trim()}
+          aria-label="Search complaint"
           style={{
-            flexShrink: 0,
-            padding: '0.6rem 1.25rem',
-            borderRadius: 'var(--radius-pill)',
-            background: 'var(--aura-accent)',
-            color: '#FFFFFF',
+            width: 38,
+            height: 38,
+            borderRadius: '50%',
+            background: trackingId.trim() ? 'var(--aura-ink)' : 'var(--aura-oat)',
+            color: trackingId.trim() ? 'var(--aura-paper)' : 'var(--aura-muted)',
             border: 'none',
-            fontFamily: 'var(--font-mono)',
-            fontSize: '0.82rem',
-            fontWeight: 500,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             cursor: loading || !trackingId.trim() ? 'not-allowed' : 'pointer',
+            flexShrink: 0,
+            transition: 'background 160ms ease',
           }}
         >
-          {loading ? <Loader2 size={15} style={{ animation: 'spin 0.8s linear infinite' }} /> : 'Dispense →'}
+          {loading ? (
+            <Loader2 size={16} style={{ animation: 'spin 0.8s linear infinite' }} />
+          ) : (
+            <ArrowRight size={17} />
+          )}
         </button>
       </form>
-
-      {/* Mechanical Ticket Dispenser Chute Slot */}
-      <div
-        aria-hidden="true"
-        style={{
-          height: 10,
-          borderRadius: 999,
-          background: 'var(--aura-ink)',
-          opacity: 0.85,
-          marginBottom: complaint ? 0 : 4,
-          boxShadow: 'inset 0 3px 6px rgba(0,0,0,0.45)',
-        }}
-      />
 
       {/* Error */}
       {error && (
@@ -220,51 +197,40 @@ export function TrackComplaint() {
             alignItems: 'center',
             gap: '0.5rem',
             padding: '0.75rem 1rem',
-            background: '#FDF2F2',
-            border: '1px solid #F87171',
-            borderRadius: 14,
-            color: '#B91C1C',
-            fontSize: '0.85rem',
-            fontFamily: 'var(--font-body)',
-            animation: 'fade-slide-up 200ms ease',
+            background: 'var(--aura-blush)',
+            border: '1px solid var(--aura-accent)',
+            borderRadius: 16,
+            color: 'var(--aura-accent)',
+            fontSize: '0.84rem',
           }}
         >
-          <AlertCircle size={16} />
-          {error}
+          <AlertCircle size={16} style={{ flexShrink: 0 }} />
+          <span>{error}</span>
         </div>
       )}
 
-      {/* Complaint card */}
+      {/* Found Complaint Card */}
       {complaint && !error && (
         <div
           style={{
-            background: 'var(--leaf-pale)',
-            border: '1.5px solid var(--leaf-light)',
-            borderRadius: 16,
-            padding: '1.125rem',
-            animation: 'fade-slide-up 250ms ease',
+            background: 'var(--aura-tile)',
+            border: '1px solid var(--aura-line)',
+            borderRadius: 20,
+            padding: '1.15rem',
             display: 'flex',
             flexDirection: 'column',
-            gap: '0.75rem',
+            gap: '0.85rem',
           }}
         >
-          {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '1.35rem' }}>{emoji}</span>
+          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: '1.4rem' }}>{emoji}</span>
               <div>
-                <div
-                  style={{
-                    fontFamily: 'var(--font-body)',
-                    fontWeight: 600,
-                    fontSize: '0.9375rem',
-                    color: 'var(--ink)',
-                  }}
-                >
+                <div style={{ fontWeight: 600, fontSize: '0.96rem', color: 'var(--aura-ink)' }}>
                   {complaint.category}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--ink-soft)', display: 'flex', alignItems: 'center', gap: '0.35rem', marginTop: 2 }}>
-                  ID: <strong style={{ color: 'var(--moss)' }}>{complaint.tracking_id}</strong>
+                <div style={{ fontSize: '0.76rem', color: 'var(--aura-muted)', display: 'flex', alignItems: 'center', gap: 5, marginTop: 2 }}>
+                  <span className="aura-mono">{complaint.tracking_id}</span>
                   <button
                     type="button"
                     onClick={handleCopyId}
@@ -274,7 +240,7 @@ export function TrackComplaint() {
                       border: 'none',
                       padding: 2,
                       cursor: 'pointer',
-                      color: idCopied ? 'var(--moss)' : 'var(--ink-soft)',
+                      color: idCopied ? 'var(--aura-accent)' : 'var(--aura-muted)',
                       display: 'inline-flex',
                       alignItems: 'center',
                     }}
@@ -285,125 +251,116 @@ export function TrackComplaint() {
               </div>
             </div>
 
-            {/* Status badge */}
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                padding: '0.25rem 0.65rem',
-                borderRadius: 'var(--radius-pill)',
-                fontSize: '0.72rem',
-                fontWeight: 600,
-                fontFamily: 'var(--font-body)',
-                color: '#fff',
-                background: STATUS_COLORS[complaint.status] ?? 'var(--moss)',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {STATUS_LABELS[complaint.status] ?? complaint.status}
-            </span>
+            {statusInfo && (
+              <span
+                className="aura-mono"
+                style={{
+                  padding: '4px 10px',
+                  borderRadius: 999,
+                  fontSize: '0.72rem',
+                  fontWeight: 500,
+                  background: statusInfo.bg,
+                  color: statusInfo.color,
+                  border: '1px solid var(--aura-line)',
+                }}
+              >
+                {statusInfo.label}
+              </span>
+            )}
           </div>
 
-          {/* Complaint text */}
           <p
             style={{
-              fontSize: '0.875rem',
-              color: 'var(--ink)',
+              fontSize: '0.88rem',
+              color: 'var(--aura-ink)',
               lineHeight: 1.55,
-              padding: '0.75rem 0.875rem',
-              background: '#fff',
-              borderRadius: 10,
-              borderLeft: '4px solid var(--moss)',
+              padding: '0.75rem 0.9rem',
+              background: 'var(--aura-paper)',
+              borderRadius: 14,
+              border: '1px solid var(--aura-line)',
               margin: 0,
             }}
           >
             {complaint.raw_text}
           </p>
 
-          {/* Urgency + meta */}
           <div
+            className="aura-mono"
             style={{
               display: 'flex',
-              gap: '1rem',
-              fontSize: '0.78rem',
-              color: 'var(--ink-soft)',
+              gap: '0.9rem',
+              fontSize: '0.74rem',
+              color: 'var(--aura-muted)',
               flexWrap: 'wrap',
             }}
           >
-            <span>⚡ Urgency: <strong style={{ color: complaint.urgency >= 75 ? '#C0392B' : 'var(--ink)' }}>{complaint.urgency}/100</strong></span>
-            <span>🗣️ {complaint.language}</span>
-            <span>📅 {new Date(complaint.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+            <span>Urgency: <strong style={{ color: 'var(--aura-ink)' }}>{complaint.urgency}/100</strong></span>
+            <span>· {complaint.language}</span>
+            <span>· {new Date(complaint.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
           </div>
 
-          {/* Upvote button */}
-          <button
-            id="upvote-btn"
-            onClick={handleUpvote}
-            disabled={upvoted || upvoting}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              padding: '0.6rem 1.125rem',
-              borderRadius: 'var(--radius-pill)',
-              border: `1.5px solid ${upvoted ? 'var(--deep-moss)' : 'var(--moss)'}`,
-              background: upvoted ? 'var(--deep-moss)' : '#fff',
-              color: upvoted ? '#fff' : 'var(--moss)',
-              fontFamily: 'var(--font-body)',
-              fontWeight: 600,
-              fontSize: '0.875rem',
-              cursor: upvoted ? 'default' : 'pointer',
-              transition: 'all 200ms ease',
-              width: '100%',
-              justifyContent: 'center',
-            }}
-          >
-            {upvoting ? (
-              <Loader2 size={15} style={{ animation: 'spin 0.8s linear infinite' }} />
-            ) : upvoted ? (
-              <CheckCircle size={15} />
-            ) : (
-              <ThumbsUp size={15} />
-            )}
-            {upvoted
-              ? `Supported! ${upvoteCount} people have this problem`
-              : upvoting
-              ? 'Saving…'
-              : `👍 I have this problem too (${upvoteCount} already)`}
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <button
+              id="upvote-btn"
+              onClick={handleUpvote}
+              disabled={upvoted || upvoting}
+              style={{
+                flex: 1,
+                minWidth: 160,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                padding: '0.6rem 1rem',
+                borderRadius: 999,
+                border: '1px solid var(--aura-line)',
+                background: upvoted ? 'var(--aura-sage)' : 'var(--aura-paper)',
+                color: 'var(--aura-ink)',
+                fontSize: '0.82rem',
+                fontWeight: 500,
+                cursor: upvoted ? 'default' : 'pointer',
+              }}
+            >
+              {upvoting ? (
+                <Loader2 size={14} style={{ animation: 'spin 0.8s linear infinite' }} />
+              ) : upvoted ? (
+                <CheckCircle size={14} color="var(--aura-accent)" />
+              ) : (
+                <ThumbsUp size={14} color="var(--aura-accent)" />
+              )}
+              <span>{upvoted ? `Supported (${upvoteCount})` : `Endorse (+1) · ${upvoteCount}`}</span>
+            </button>
 
-          {/* Official Printable Slip Button */}
-          <button
-            type="button"
-            onClick={() => {
-              playClick();
-              setShowReceipt(true);
-            }}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.45rem',
-              padding: '0.6rem 1.125rem',
-              borderRadius: 'var(--radius-pill)',
-              border: '1.5px solid rgba(18, 53, 36, 0.15)',
-              background: '#FFFFFF',
-              color: 'var(--ink)',
-              fontFamily: 'var(--font-body)',
-              fontWeight: 700,
-              fontSize: '0.85rem',
-              cursor: 'pointer',
-              width: '100%',
-              justifyContent: 'center',
-              transition: 'all 160ms ease',
-            }}
-          >
-            <FileText size={15} color="var(--moss)" />
-            <span>View / Print Official Acknowledgment Slip</span>
-          </button>
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                setShowReceipt(true);
+              }}
+              style={{
+                flex: 1,
+                minWidth: 150,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 6,
+                padding: '0.6rem 1rem',
+                borderRadius: 999,
+                border: 'none',
+                background: 'var(--aura-ink)',
+                color: 'var(--aura-paper)',
+                fontSize: '0.82rem',
+                fontWeight: 500,
+                cursor: 'pointer',
+              }}
+            >
+              <FileText size={14} />
+              <span>View Receipt</span>
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Official Grievance Receipt Modal */}
       {complaint && (
         <GrievanceReceiptModal
           complaint={complaint}

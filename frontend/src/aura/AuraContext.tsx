@@ -1,7 +1,13 @@
-import React, { createContext, useContext, useEffect, useState, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useMemo, useRef, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import { useAuraSmoothScroll } from './motion';
 
 export type AuraTheme = 'light' | 'dark' | 'system';
+
+export interface ThemeTransitionOrigin {
+  x: number;
+  y: number;
+}
 
 export interface AuraConfig {
   productName: string;
@@ -14,7 +20,7 @@ interface AuraContextValue {
   config: AuraConfig;
   theme: AuraTheme;
   setTheme: (t: AuraTheme) => void;
-  toggleTheme: () => void;
+  toggleTheme: (origin?: React.MouseEvent<HTMLElement> | ThemeTransitionOrigin) => void;
   reducedMotion: boolean;
   setReducedMotion: (v: boolean) => void;
   toggleReducedMotion: () => void;
@@ -28,6 +34,36 @@ const DEFAULT_CONFIG: AuraConfig = {
 };
 
 const AuraContext = createContext<AuraContextValue | null>(null);
+
+function applyThemeToDom(theme: AuraTheme, accentHex?: string) {
+  const root = document.documentElement;
+  root.setAttribute('data-theme', theme);
+  if (theme === 'dark') {
+    root.style.removeProperty('--aura-accent');
+  } else if (accentHex) {
+    root.style.setProperty('--aura-accent', accentHex);
+  }
+}
+
+function resolveTransitionOrigin(
+  input?: React.MouseEvent<HTMLElement> | ThemeTransitionOrigin
+): ThemeTransitionOrigin {
+  if (typeof window === 'undefined') return { x: 0, y: 0 };
+  if (input && 'currentTarget' in input && input.currentTarget) {
+    const rect = input.currentTarget.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    };
+  }
+  if (input && 'clientX' in input && (input.clientX !== 0 || input.clientY !== 0)) {
+    return { x: input.clientX, y: input.clientY };
+  }
+  if (input && 'x' in input && 'y' in input) {
+    return { x: input.x, y: input.y };
+  }
+  return { x: window.innerWidth - 64, y: 40 };
+}
 
 export function AuraProvider({
   children,
@@ -54,12 +90,13 @@ export function AuraProvider({
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   });
 
+  const fallbackTimerRef = useRef<number | null>(null);
+
   // Apply data-theme & accent override on root
   useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute('data-theme', theme);
+    applyThemeToDom(theme, mergedConfig.accentHex);
     localStorage.setItem('aura_theme', theme);
-  }, [theme]);
+  }, [theme, mergedConfig.accentHex]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -68,18 +105,82 @@ export function AuraProvider({
   }, [reducedMotion]);
 
   useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.style.removeProperty('--aura-accent');
-    } else if (mergedConfig.accentHex) {
-      document.documentElement.style.setProperty('--aura-accent', mergedConfig.accentHex);
-    }
-  }, [mergedConfig.accentHex, theme]);
+    return () => {
+      if (fallbackTimerRef.current !== null) {
+        window.clearTimeout(fallbackTimerRef.current);
+      }
+    };
+  }, []);
 
   useAuraSmoothScroll(reducedMotion);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
+  const toggleTheme = useCallback(
+    (origin?: React.MouseEvent<HTMLElement> | ThemeTransitionOrigin) => {
+      const nextTheme: AuraTheme = theme === 'dark' ? 'light' : 'dark';
+
+      if (typeof window === 'undefined' || reducedMotion) {
+        setTheme(nextTheme);
+        return;
+      }
+
+      const doc = document as Document & {
+        startViewTransition?: (cb: () => void) => {
+          ready: Promise<void>;
+          finished: Promise<void>;
+        };
+      };
+
+      if (typeof doc.startViewTransition === 'function') {
+        const { x, y } = resolveTransitionOrigin(origin);
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        const transition = doc.startViewTransition(() => {
+          applyThemeToDom(nextTheme, mergedConfig.accentHex);
+          localStorage.setItem('aura_theme', nextTheme);
+          flushSync(() => {
+            setTheme(nextTheme);
+          });
+        });
+
+        transition.ready
+          .then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`,
+                ],
+                opacity: [0.88, 1],
+              },
+              {
+                duration: 680,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)',
+              }
+            );
+          })
+          .catch(() => {
+            // Ignore aborted transitions when toggled rapidly
+          });
+        return;
+      }
+
+      // Soft cross-fade fallback for browsers without View Transitions API
+      if (fallbackTimerRef.current !== null) {
+        window.clearTimeout(fallbackTimerRef.current);
+      }
+      document.documentElement.classList.add('aura-theme-soft');
+      setTheme(nextTheme);
+      fallbackTimerRef.current = window.setTimeout(() => {
+        document.documentElement.classList.remove('aura-theme-soft');
+        fallbackTimerRef.current = null;
+      }, 600);
+    },
+    [theme, reducedMotion, mergedConfig.accentHex]
+  );
 
   const toggleReducedMotion = () => {
     setReducedMotion((prev) => !prev);

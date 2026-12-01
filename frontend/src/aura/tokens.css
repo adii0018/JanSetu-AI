@@ -309,6 +309,48 @@ html, body {
   animation: auraBob 6s ease-in-out infinite;
 }
 
+/* ── Cinematic View Transition for Light <-> Dark Toggle ─────────────────── */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Soft CSS cross-fade fallback for browsers without View Transitions API */
+html.aura-theme-soft,
+html.aura-theme-soft * {
+  transition:
+    background-color 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    fill 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 420ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Soft cinema blur-dissolve when switching display language */
+@keyframes auraLangDissolve {
+  0% {
+    opacity: 0.72;
+    filter: blur(2.5px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+html.aura-lang-switching body {
+  animation: auraLangDissolve 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* ── Reduced Motion Overrides ─────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -12,8 +12,6 @@ import {
   TrendingUp,
   RotateCcw,
   FileSpreadsheet,
-  Sun,
-  Moon,
   ArrowUpRight,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -24,8 +22,8 @@ import { LiveFeed } from '../components/dashboard/LiveFeed';
 import { HotspotMap } from '../components/dashboard/HotspotMap';
 import { SemanticClusterCard } from '../components/dashboard/SemanticClusterCard';
 import { BrandMark } from '../aura/components/nav/AuraNavbar';
+import { ThemeToggleButton } from '../aura/components/interactions/ThemeToggleButton';
 import { PaperClip } from '../aura/components/visuals/PaperCraftPrimitives';
-import { useAura } from '../aura/AuraContext';
 import { useToast } from '../components/ui/Toast';
 import { playClick } from '../utils/sounds';
 import { useAuth } from '../context/AuthContext';
@@ -127,7 +125,6 @@ function StatusBadge({ status }: { status: string }) {
 export function AdminPanel() {
   const { showToast } = useToast();
   const { openAuthModal } = useAuth();
-  const { theme, toggleTheme } = useAura();
   const [activeTab, setActiveTab] = useState<'analytics' | 'complaints' | 'users'>('analytics');
 
   const [isAuthenticated] = useState<boolean>(
@@ -445,25 +442,7 @@ export function AdminPanel() {
 
           {/* Right Controls */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Toggle dark or light theme"
-              style={{
-                width: 34,
-                height: 34,
-                borderRadius: '50%',
-                border: '1px solid var(--aura-line)',
-                background: 'var(--aura-cream)',
-                color: 'var(--aura-ink)',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-              }}
-            >
-              {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
+            <ThemeToggleButton size={34} />
 
             <button
               type="button"

@@ -4,6 +4,7 @@ import { Plus, Minus } from 'lucide-react';
 import { useAura } from '../../AuraContext';
 import { AURA_EASE } from '../../motion';
 import { CopyInteraction } from '../interactions/Buttons';
+import { CinematicHeadline } from '../storytelling/CinematicHeadline';
 
 export interface MarqueeItem {
   tag: string;
@@ -56,9 +57,11 @@ export function ClotheslineDispatch({ items }: { items: TicketStreamItem[] }) {
           <span className="aura-mono" style={{ color: 'var(--aura-accent)', display: 'block', marginBottom: 8 }}>
             Pinned on the thread
           </span>
-          <h2 className="aura-heading" style={{ maxWidth: '18ch' }}>
-            Ward dispatches on the line
-          </h2>
+          <CinematicHeadline
+            variant="clothesline-swing"
+            text="Ward dispatches on the line"
+            style={{ maxWidth: '18ch' }}
+          />
         </div>
         <span className="aura-hand" style={{ color: 'var(--aura-muted)', fontSize: '1.35rem' }}>
           Hover to steady · click any tag to inspect

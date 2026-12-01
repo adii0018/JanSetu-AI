@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Mic, Cpu, Send, AlertOctagon, Search, FileText, Sparkles, Ticket } from 'lucide-react';
 import { AuraHero } from '../aura/components/hero/AuraHero';
 import { StitchJourney, BeforeAfterReveal, ZineHorizontal } from '../aura/components/storytelling/AuraStorytelling';
+import { CinematicHeadline } from '../aura/components/storytelling/CinematicHeadline';
 import {
   TornPaperRevealCard,
   StickyNoteBoard,
@@ -468,7 +469,7 @@ export function CitizenPortal() {
             <span className="aura-mono" style={{ color: 'var(--aura-accent)', display: 'block', marginBottom: 10 }}>
               Field craft
             </span>
-            <h2 className="aura-heading">Built like a real ward archive</h2>
+            <CinematicHeadline variant="archive-tilt" text="Built like a real ward archive" />
             <p className="aura-body" style={{ marginTop: 14 }}>
               Hover or focus the photo stack to fan out field snapshots, or stamp a docket to feel the ledger workflow.
             </p>
@@ -596,7 +597,7 @@ export function CitizenPortal() {
             <span className="aura-mono" style={{ color: 'var(--aura-accent)', display: 'block', marginBottom: 10 }}>
               OpenStreetMap + MapLibre GL
             </span>
-            <h2 className="aura-heading">Live ward demand map</h2>
+            <CinematicHeadline variant="radar-reveal" text="Live ward demand map" />
           </div>
           <StickyNoteBoard
             note="DBSCAN groups nearby complaints so funds fix whole blocks, not one pothole."
@@ -636,7 +637,7 @@ export function CitizenPortal() {
               <span className="aura-mono" style={{ color: 'var(--aura-accent)', display: 'block', marginBottom: 10 }}>
                 Transparent ranking
               </span>
-              <h2 className="aura-heading">Never a black box</h2>
+              <CinematicHeadline variant="curtain-split" text="Never a black box" />
               <p className="aura-body" style={{ marginTop: 14 }}>
                 Drag the divider to compare a raw citizen voice note with the structured, explainable ward brief an officer receives.
               </p>
@@ -666,7 +667,7 @@ export function CitizenPortal() {
             <span className="aura-mono" style={{ color: 'var(--aura-accent)', display: 'block', marginBottom: 10 }}>
               Questions
             </span>
-            <h2 className="aura-heading">Honest answers</h2>
+            <CinematicHeadline variant="sticky-peel" text="Honest answers" />
             <p className="aura-body" style={{ marginTop: 14 }}>
               Hover any note to peel it open and read how JanSetu works for citizens and municipalities.
             </p>

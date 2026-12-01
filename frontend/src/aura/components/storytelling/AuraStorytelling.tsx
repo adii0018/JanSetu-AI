@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useAura } from '../../AuraContext';
 import { CreamyClassCard, type CardTint } from '../cards/AuraCards';
+import { CinematicHeadline } from './CinematicHeadline';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -65,7 +66,7 @@ export function StitchJourney({
           <span className="aura-mono" style={{ color: 'var(--aura-accent)', display: 'block', marginBottom: 10 }}>
             How the ledger works
           </span>
-          <h2 className="aura-heading">{heading}</h2>
+          <CinematicHeadline variant="stitch-weave" text={heading} />
         </div>
         <p className="aura-body" style={{ maxWidth: '40ch' }}>
           One continuous thread: citizen voice in, explainable ward priority out.
@@ -369,7 +370,7 @@ export function ZineHorizontal({
               {eyebrow}
             </span>
           )}
-          {heading && <h2 className="aura-heading">{heading}</h2>}
+          {heading && <CinematicHeadline variant="train-glide" text={heading} />}
         </div>
       )}
 

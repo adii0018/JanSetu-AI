@@ -14,6 +14,7 @@ import { useAura } from '../../AuraContext';
 import { AURA_EASE } from '../../motion';
 import { MagneticButton } from '../interactions/Buttons';
 import { BrandMark } from '../nav/AuraNavbar';
+import { CinematicHeadline } from '../storytelling/CinematicHeadline';
 
 export type AuraFooterVariant =
   | 'editorial'
@@ -395,7 +396,12 @@ export function AuraFooter({
                   </span>
                 </div>
 
-                <h2
+                <CinematicHeadline
+                  variant="editorial-ink"
+                  className=""
+                  text={ctaHeadline ? undefined : 'A ward ledger that'}
+                  accentText={ctaHeadline ? undefined : 'listens back.'}
+                  accentColor="var(--aura-accent)"
                   style={{
                     fontFamily: 'var(--font-display)',
                     fontWeight: 400,
@@ -406,13 +412,8 @@ export function AuraFooter({
                     margin: 0,
                   }}
                 >
-                  {ctaHeadline ?? (
-                    <>
-                      A ward ledger that{' '}
-                      <span style={{ fontStyle: 'italic', color: 'var(--aura-accent)' }}>listens back.</span>
-                    </>
-                  )}
-                </h2>
+                  {ctaHeadline}
+                </CinematicHeadline>
 
                 <p
                   style={{
@@ -474,7 +475,12 @@ export function AuraFooter({
               <span className="aura-mono" style={{ fontSize: '0.74rem', color: 'var(--aura-accent)', letterSpacing: '0.1em' }}>
                 {ctaEyebrow}
               </span>
-              <h2
+              <CinematicHeadline
+                variant="editorial-ink"
+                className=""
+                text={ctaHeadline ? undefined : 'A ward ledger that'}
+                accentText={ctaHeadline ? undefined : 'listens back.'}
+                accentColor={ink}
                 style={{
                   fontFamily: 'var(--font-display)',
                   fontWeight: 400,
@@ -485,12 +491,8 @@ export function AuraFooter({
                   marginBottom: 0,
                 }}
               >
-                {ctaHeadline ?? (
-                  <>
-                    A ward ledger that <span style={{ fontStyle: 'italic' }}>listens back.</span>
-                  </>
-                )}
-              </h2>
+                {ctaHeadline}
+              </CinematicHeadline>
             </div>
             <MagneticButton variant="primary" onClick={handleCta}>
               {ctaLabel}

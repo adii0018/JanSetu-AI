@@ -66,11 +66,13 @@ export const PWAUpdatePrompt: React.FC = () => {
         maxWidth: 'calc(100vw - 2rem)',
       }}
     >
-      {/* Bridge icon */}
-      <svg width="20" height="20" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#EFF9EE" stroke="#C9EAC7" strokeWidth="1.5" />
-        <path d="M12 34 Q32 14 52 34" stroke="#1F3A24" strokeWidth="5" strokeLinecap="round" fill="none" />
-        <line x1="10" y1="43" x2="54" y2="43" stroke="#6FBF73" strokeWidth="3" strokeLinecap="round" />
+      {/* Official JanSetu icon */}
+      <svg width="22" height="22" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+        <rect x="4" y="4" width="248" height="248" rx="64" fill="#141311" />
+        <circle cx="128" cy="84" r="14" fill="#FBBF24" />
+        <path d="M 76 168 C 96 112, 160 112, 180 168" stroke="#FFFFFF" strokeWidth="18" strokeLinecap="round" />
+        <circle cx="76" cy="168" r="10" fill="#F97316" />
+        <circle cx="180" cy="168" r="10" fill="#10B981" />
       </svg>
 
       <span>A new version of JanSetu is ready.</span>

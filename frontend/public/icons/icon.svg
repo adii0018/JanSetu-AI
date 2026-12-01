@@ -1,15 +1,7 @@
-<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background circle -->
-  <circle cx="256" cy="256" r="256" fill="#EFF9EE"/>
-  <!-- Bridge arch -->
-  <path d="M76 280 Q256 96 436 280"
-        stroke="#1F3A24" stroke-width="36" stroke-linecap="round" fill="none"/>
-  <!-- Left pillar -->
-  <circle cx="100" cy="280" r="20" fill="#1F3A24"/>
-  <line x1="100" y1="300" x2="100" y2="352" stroke="#2E6B3E" stroke-width="28" stroke-linecap="round"/>
-  <!-- Right pillar -->
-  <circle cx="412" cy="280" r="20" fill="#1F3A24"/>
-  <line x1="412" y1="300" x2="412" y2="352" stroke="#2E6B3E" stroke-width="28" stroke-linecap="round"/>
-  <!-- Road / base line -->
-  <line x1="64" y1="352" x2="448" y2="352" stroke="#6FBF73" stroke-width="26" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="512" height="512" fill="none">
+  <rect x="4" y="4" width="248" height="248" rx="64" fill="#141311" />
+  <circle cx="128" cy="84" r="14" fill="#FBBF24" />
+  <path d="M 76 168 C 96 112, 160 112, 180 168" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
+  <circle cx="76" cy="168" r="10" fill="#F97316" />
+  <circle cx="180" cy="168" r="10" fill="#10B981" />
 </svg>

@@ -82,27 +82,13 @@ export function Footer() {
           {/* Column 1: Brand Info & Creator Card */}
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-              <div
-                style={{
-                  width: 42,
-                  height: 42,
-                  borderRadius: 12,
-                  background: 'linear-gradient(135deg, #1F3A24 0%, #2E6B3E 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 4px 14px rgba(31, 58, 36, 0.2)',
-                }}
-              >
-                <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M12 34 Q32 12 52 34" stroke="#FFFFFF" strokeWidth="5" strokeLinecap="round" fill="none"/>
-                  <circle cx="16" cy="34" r="3.5" fill="#6FBF73"/>
-                  <circle cx="48" cy="34" r="3.5" fill="#6FBF73"/>
-                  <line x1="16" y1="36.5" x2="16" y2="44" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round"/>
-                  <line x1="48" y1="36.5" x2="48" y2="44" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round"/>
-                  <line x1="10" y1="44" x2="54" y2="44" stroke="#6FBF73" strokeWidth="4" strokeLinecap="round"/>
-                </svg>
-              </div>
+              <svg width="42" height="42" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
+                <rect x="4" y="4" width="248" height="248" rx="64" fill="#141311" />
+                <circle cx="128" cy="84" r="14" fill="#FBBF24" />
+                <path d="M 76 168 C 96 112, 160 112, 180 168" stroke="#FFFFFF" strokeWidth="18" strokeLinecap="round" />
+                <circle cx="76" cy="168" r="10" fill="#F97316" />
+                <circle cx="180" cy="168" r="10" fill="#10B981" />
+              </svg>
               <div>
                 <div style={{ fontFamily: 'var(--font-display)', fontWeight: 800, fontSize: '1.3rem', letterSpacing: '-0.02em', color: '#123524' }}>
                   JanSetu <span style={{ color: '#2E6B3E' }}>AI</span>

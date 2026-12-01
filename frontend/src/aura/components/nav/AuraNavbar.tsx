@@ -19,43 +19,24 @@ import { LanguageSelector } from '../../../components/layout/LanguageSelector';
 import { playClick, playNav } from '../../../utils/sounds';
 
 /**
- * BrandMark — Animated running-stitch civic bridge SVG.
+ * BrandMark — Official JanSetu emblem (arch bridge + sun + dual anchor beacons).
  */
 export function BrandMark({ size = 34 }: { size?: number }) {
   return (
-    <div
-      style={{
-        width: size,
-        height: size,
-        borderRadius: 10,
-        background: 'var(--aura-ink)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-      }}
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 256 256"
+      fill="none"
+      aria-hidden="true"
+      style={{ flexShrink: 0, display: 'block' }}
     >
-      <svg width={size * 0.62} height={size * 0.62} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <path
-          d="M6 28 Q24 9 42 28"
-          stroke="var(--aura-paper)"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-        <line
-          x1="6"
-          y1="35"
-          x2="42"
-          y2="35"
-          stroke="var(--aura-accent)"
-          strokeWidth="3"
-          strokeDasharray="5 5"
-          strokeLinecap="round"
-        />
-        <circle cx="10" cy="28" r="2.5" fill="var(--aura-butter)" />
-        <circle cx="38" cy="28" r="2.5" fill="var(--aura-butter)" />
-      </svg>
-    </div>
+      <rect x="4" y="4" width="248" height="248" rx="64" fill="#141311" />
+      <circle cx="128" cy="84" r="14" fill="#FBBF24" />
+      <path d="M 76 168 C 96 112, 160 112, 180 168" stroke="#FFFFFF" strokeWidth="18" strokeLinecap="round" />
+      <circle cx="76" cy="168" r="10" fill="#F97316" />
+      <circle cx="180" cy="168" r="10" fill="#10B981" />
+    </svg>
   );
 }
 
@@ -69,16 +50,16 @@ export function MagneticNavLink({
 }: {
   to: string;
   children: React.ReactNode;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const [hovered, setHovered] = useState(false);
 
   return (
     <NavLink
       to={to}
-      onClick={() => {
+      onClick={(e) => {
         playNav();
-        onClick?.();
+        onClick?.(e);
       }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -248,7 +229,15 @@ export function AuraNavbar() {
               <MessageSquare size={14} style={{ display: 'inline', marginRight: 4 }} />
               Citizen Portal
             </MagneticNavLink>
-            <MagneticNavLink to="/dashboard">
+            <MagneticNavLink
+              to="/dashboard"
+              onClick={(e) => {
+                if (localStorage.getItem('jansetu_admin_auth') !== 'true') {
+                  e.preventDefault();
+                  openAuthModal('login', '/dashboard');
+                }
+              }}
+            >
               <BarChart3 size={14} style={{ display: 'inline', marginRight: 4 }} />
               Officer Desk
             </MagneticNavLink>
@@ -549,7 +538,17 @@ export function AuraNavbar() {
                       >
                         <NavLink
                           to={item.to}
-                          onClick={() => {
+                          onClick={(e) => {
+                            if (
+                              (item.to === '/dashboard' || item.to === '/admin') &&
+                              localStorage.getItem('jansetu_admin_auth') !== 'true'
+                            ) {
+                              e.preventDefault();
+                              playClick();
+                              setMobileOpen(false);
+                              openAuthModal('login', '/dashboard');
+                              return;
+                            }
                             playNav();
                             setMobileOpen(false);
                           }}
@@ -560,10 +559,12 @@ export function AuraNavbar() {
                             textDecoration: 'none',
                             padding: 'clamp(14px, 2.2vw, 22px) clamp(14px, 2vw, 22px)',
                             borderRadius: 22,
-                            border: isHovered || isActive
-                              ? '1px solid var(--aura-line-strong)'
-                              : '1px solid transparent',
-                            borderBottom: '1px solid var(--aura-line)',
+                            borderWidth: 1,
+                            borderStyle: 'solid',
+                            borderColor:
+                              isHovered || isActive ? 'var(--aura-line-strong)' : 'transparent',
+                            borderBottomColor:
+                              isHovered || isActive ? 'var(--aura-line-strong)' : 'var(--aura-line)',
                             background:
                               isHovered || isActive
                                 ? 'color-mix(in srgb, var(--aura-tile) 88%, var(--aura-accent-pale))'

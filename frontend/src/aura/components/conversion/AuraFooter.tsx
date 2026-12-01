@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAura } from '../../AuraContext';
+import { useAuth } from '../../../context/AuthContext';
 import { AURA_EASE } from '../../motion';
 import { MagneticButton } from '../interactions/Buttons';
 import { BrandMark } from '../nav/AuraNavbar';
@@ -140,12 +141,29 @@ function scrollSmoothly(targetId?: string) {
   }
 }
 
+function guardOfficerLink(
+  e: React.MouseEvent,
+  to: string,
+  openAuthModal: (tab?: 'login' | 'register', nextPath?: string) => void
+) {
+  if (
+    (to === '/dashboard' || to === '/admin') &&
+    typeof window !== 'undefined' &&
+    localStorage.getItem('jansetu_admin_auth') !== 'true'
+  ) {
+    e.preventDefault();
+    openAuthModal('login', '/dashboard');
+  }
+}
+
 function EditorialLink({
   item,
   inkColor,
+  onGuard,
 }: {
   item: FooterNavItem;
   inkColor: string;
+  onGuard?: (e: React.MouseEvent, to: string) => void;
 }) {
   const [hovered, setHovered] = useState(false);
 
@@ -187,10 +205,12 @@ function EditorialLink({
   );
 
   if (item.to) {
+    const dest = item.to;
     return (
       <NavLink
-        to={item.to}
+        to={dest}
         style={sharedStyle}
+        onClick={(e) => onGuard?.(e, dest)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
@@ -260,6 +280,7 @@ export function AuraFooter({
   colors,
 }: AuraFooterProps) {
   const { reducedMotion } = useAura();
+  const { openAuthModal } = useAuth();
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [wordmarkHovered, setWordmarkHovered] = useState(false);
 
@@ -435,6 +456,7 @@ export function AuraFooter({
                 </MagneticButton>
                 <NavLink
                   to="/dashboard"
+                  onClick={(e) => guardOfficerLink(e, '/dashboard', openAuthModal)}
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -570,9 +592,14 @@ export function AuraFooter({
                 };
 
                 if (item.to) {
+                  const dest = item.to;
                   return (
                     <motion.div key={item.label} whileHover={reducedMotion ? undefined : { y: -2 }}>
-                      <NavLink to={item.to} style={pillStyle}>
+                      <NavLink
+                        to={dest}
+                        onClick={(e) => guardOfficerLink(e, dest, openAuthModal)}
+                        style={pillStyle}
+                      >
                         {renderSocialIcon(item.icon, false)}
                         <span>{label}</span>
                       </NavLink>
@@ -658,7 +685,12 @@ export function AuraFooter({
                 </div>
 
                 {group.items.map((item) => (
-                  <EditorialLink key={item.label} item={item} inkColor={ink} />
+                  <EditorialLink
+                    key={item.label}
+                    item={item}
+                    inkColor={ink}
+                    onGuard={(e, to) => guardOfficerLink(e, to, openAuthModal)}
+                  />
                 ))}
               </motion.div>
             ))}

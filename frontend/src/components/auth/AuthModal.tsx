@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -30,6 +31,7 @@ export const AuthModal: React.FC = () => {
   const { isAuthModalOpen, closeAuthModal, authModalTab, login } = useAuth();
   const { theme, reducedMotion } = useAura();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<'login' | 'register'>(authModalTab);
   const [loading, setLoading] = useState(false);
 
@@ -145,7 +147,7 @@ export const AuthModal: React.FC = () => {
     if (email.trim().toLowerCase() === 'admin@jansetu.in' && password === 'admin@123') {
       localStorage.setItem('jansetu_admin_auth', 'true');
       closeAuthModal();
-      window.location.assign('/admin');
+      navigate('/admin');
       return;
     }
 

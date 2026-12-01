@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Globe, ChevronDown, Check, Search } from 'lucide-react';
 import { playClick, playTick } from '../../utils/sounds';
+import { useAura } from '../../aura/AuraContext';
 
 export interface Language {
   code: string;
@@ -41,11 +43,17 @@ declare global {
   }
 }
 
-export function LanguageSelector() {
+export function LanguageSelector({
+  dropDirection = 'down',
+}: {
+  dropDirection?: 'down' | 'up';
+}) {
+  const { reducedMotion } = useAura();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedLang, setSelectedLang] = useState<Language>(LANGUAGES[0]);
   const [searchQuery, setSearchQuery] = useState('');
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const langPulseTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     // Read saved language preference
@@ -102,8 +110,29 @@ export function LanguageSelector() {
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      if (langPulseTimerRef.current !== null) {
+        window.clearTimeout(langPulseTimerRef.current);
+      }
+    };
   }, []);
+
+  const triggerLanguagePulse = () => {
+    if (reducedMotion || typeof document === 'undefined') return;
+    if (langPulseTimerRef.current !== null) {
+      window.clearTimeout(langPulseTimerRef.current);
+    }
+    const root = document.documentElement;
+    root.classList.remove('aura-lang-switching');
+    // Force reflow so rapid switches replay the dissolve
+    void root.offsetWidth;
+    root.classList.add('aura-lang-switching');
+    langPulseTimerRef.current = window.setTimeout(() => {
+      root.classList.remove('aura-lang-switching');
+      langPulseTimerRef.current = null;
+    }, 500);
+  };
 
   const handleSelectLanguage = (lang: Language) => {
     playTick();
@@ -111,6 +140,7 @@ export function LanguageSelector() {
     setIsOpen(false);
     setSearchQuery('');
     localStorage.setItem('jansetu_lang', lang.code);
+    triggerLanguagePulse();
 
     // Set Google Translate cookie
     const hostname = window.location.hostname;
@@ -173,118 +203,147 @@ export function LanguageSelector() {
       </button>
 
       {/* Language Dropdown */}
-      {isOpen && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 8px)',
-            right: 0,
-            width: 280,
-            maxHeight: 390,
-            background: '#FFFFFF',
-            borderRadius: 20,
-            boxShadow: '0 16px 40px rgba(18, 53, 36, 0.16)',
-            border: '1px solid rgba(18, 53, 36, 0.12)',
-            padding: '0.65rem',
-            zIndex: 1000,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '0.5rem',
-          }}
-        >
-          {/* Header */}
-          <div style={{ padding: '0.35rem 0.5rem 0.5rem', borderBottom: '1px solid var(--border)' }}>
-            <div style={{
-              fontSize: '0.7rem',
-              fontWeight: 800,
-              color: 'var(--moss)',
-              letterSpacing: '0.05em',
-              textTransform: 'uppercase',
-              marginBottom: '0.45rem',
-            }}>
-              🌐 Select Language — 22 Languages
-            </div>
-            <div style={{
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={
+              reducedMotion
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    scale: 0.94,
+                    y: dropDirection === 'up' ? 8 : -8,
+                    filter: 'blur(4px)',
+                  }
+            }
+            animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+            exit={
+              reducedMotion
+                ? { opacity: 0 }
+                : {
+                    opacity: 0,
+                    scale: 0.95,
+                    y: dropDirection === 'up' ? 6 : -6,
+                    filter: 'blur(3px)',
+                  }
+            }
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            style={{
+              position: 'absolute',
+              ...(dropDirection === 'up'
+                ? { bottom: 'calc(100% + 10px)', left: 0, transformOrigin: 'bottom left' }
+                : { top: 'calc(100% + 8px)', right: 0, transformOrigin: 'top right' }),
+              width: 'min(280px, calc(100vw - 36px))',
+              maxHeight: 'min(370px, 55dvh)',
+              background: 'var(--aura-tile)',
+              borderRadius: 20,
+              boxShadow: 'var(--shadow-aura-lift)',
+              border: '1px solid var(--aura-line-strong)',
+              padding: '0.65rem',
+              zIndex: 1000,
               display: 'flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.35rem 0.65rem',
-              borderRadius: 12,
-              background: 'var(--leaf-pale)',
-              border: '1px solid rgba(18, 53, 36, 0.1)',
-            }}>
-              <Search size={13} color="var(--ink-soft)" />
-              <input
-                type="text"
-                placeholder="Search language..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+              flexDirection: 'column',
+              gap: '0.5rem',
+            }}
+          >
+            {/* Header */}
+            <div style={{ padding: '0.35rem 0.5rem 0.5rem', borderBottom: '1px solid var(--aura-line)' }}>
+              <div
                 style={{
-                  border: 'none',
-                  background: 'transparent',
-                  outline: 'none',
-                  fontSize: '0.8125rem',
-                  color: 'var(--ink)',
-                  width: '100%',
-                  fontWeight: 500,
-                  fontFamily: 'var(--font-body)',
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  color: 'var(--aura-accent)',
+                  letterSpacing: '0.06em',
+                  textTransform: 'uppercase',
+                  marginBottom: '0.45rem',
                 }}
-                autoFocus
-              />
-            </div>
-          </div>
-
-          {/* Language List */}
-          <div style={{ overflowY: 'auto', maxHeight: 270, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            {filteredLanguages.map((lang) => {
-              const isSelected = selectedLang.code === lang.code;
-              return (
-                <button
-                  key={lang.code}
-                  type="button"
-                  onClick={() => handleSelectLanguage(lang)}
+              >
+                🌐 Select Language — 22 Languages
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.4rem',
+                  padding: '0.35rem 0.65rem',
+                  borderRadius: 12,
+                  background: 'var(--aura-oat)',
+                  border: '1px solid var(--aura-line)',
+                }}
+              >
+                <Search size={13} color="var(--aura-muted)" />
+                <input
+                  type="text"
+                  placeholder="Search language..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.5rem 0.65rem',
-                    borderRadius: 12,
                     border: 'none',
-                    background: isSelected ? 'rgba(37, 211, 102, 0.12)' : 'transparent',
-                    color: isSelected ? '#123524' : 'var(--ink)',
-                    fontWeight: isSelected ? 700 : 500,
+                    background: 'transparent',
+                    outline: 'none',
                     fontSize: '0.8125rem',
-                    cursor: 'pointer',
-                    transition: 'background 140ms ease',
-                    textAlign: 'left',
+                    color: 'var(--aura-ink)',
+                    width: '100%',
+                    fontWeight: 500,
                     fontFamily: 'var(--font-body)',
                   }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) e.currentTarget.style.background = 'rgba(18, 53, 36, 0.05)';
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) e.currentTarget.style.background = 'transparent';
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <span style={{ fontSize: '0.9rem' }}>{lang.flag}</span>
-                    <span>{lang.nativeName}</span>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--ink-soft)', fontWeight: 400 }}>
-                      ({lang.name})
-                    </span>
-                  </div>
-                  {isSelected && <Check size={14} color="#123524" strokeWidth={3} />}
-                </button>
-              );
-            })}
-            {filteredLanguages.length === 0 && (
-              <div style={{ padding: '1rem', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--ink-soft)' }}>
-                No language found for "{searchQuery}"
+                  autoFocus
+                />
               </div>
-            )}
-          </div>
-        </div>
-      )}
+            </div>
+
+            {/* Language List */}
+            <div style={{ overflowY: 'auto', maxHeight: 255, display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              {filteredLanguages.map((lang) => {
+                const isSelected = selectedLang.code === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    type="button"
+                    onClick={() => handleSelectLanguage(lang)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '0.5rem 0.65rem',
+                      borderRadius: 12,
+                      border: 'none',
+                      background: isSelected ? 'var(--aura-accent-pale)' : 'transparent',
+                      color: isSelected ? 'var(--aura-accent)' : 'var(--aura-ink)',
+                      fontWeight: isSelected ? 700 : 500,
+                      fontSize: '0.8125rem',
+                      cursor: 'pointer',
+                      transition: 'background 140ms ease',
+                      textAlign: 'left',
+                      fontFamily: 'var(--font-body)',
+                    }}
+                    onMouseEnter={(e) => {
+                      if (!isSelected) e.currentTarget.style.background = 'var(--aura-oat)';
+                    }}
+                    onMouseLeave={(e) => {
+                      if (!isSelected) e.currentTarget.style.background = 'transparent';
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span style={{ fontSize: '0.9rem' }}>{lang.flag}</span>
+                      <span>{lang.nativeName}</span>
+                      <span style={{ fontSize: '0.72rem', color: 'var(--aura-muted)', fontWeight: 400 }}>
+                        ({lang.name})
+                      </span>
+                    </div>
+                    {isSelected && <Check size={14} color="var(--aura-accent)" strokeWidth={3} />}
+                  </button>
+                );
+              })}
+              {filteredLanguages.length === 0 && (
+                <div style={{ padding: '1rem', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--aura-muted)' }}>
+                  No language found for "{searchQuery}"
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

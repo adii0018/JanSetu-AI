@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate, NavLink } from 'react-router-dom';
 import {
   ShieldCheck,
   Users,
@@ -101,6 +102,7 @@ function StatusBadge({ status }: { status: string }) {
     bg: 'var(--aura-oat)',
     color: 'var(--aura-ink)',
   };
+
   return (
     <span
       className="aura-mono"
@@ -125,6 +127,7 @@ function StatusBadge({ status }: { status: string }) {
 export function AdminPanel() {
   const { showToast } = useToast();
   const { openAuthModal } = useAuth();
+  const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<'analytics' | 'complaints' | 'users'>('analytics');
 
   const [isAuthenticated] = useState<boolean>(
@@ -133,8 +136,7 @@ export function AdminPanel() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      openAuthModal('login');
-      window.location.replace('/?login=required');
+      openAuthModal('login', '/dashboard');
     }
   }, [isAuthenticated, openAuthModal]);
 
@@ -235,7 +237,7 @@ export function AdminPanel() {
     playClick();
     localStorage.removeItem('jansetu_admin_auth');
     showToast('Logged out of JanSetu Admin Portal', 'info');
-    window.location.href = '/';
+    navigate('/');
   };
 
   const handleRefresh = async () => {
@@ -328,6 +330,8 @@ export function AdminPanel() {
     },
   ];
 
+  if (!isAuthenticated) return null;
+
   return (
     <div style={{ minHeight: '100vh', background: 'var(--aura-paper)', color: 'var(--aura-ink)', paddingBottom: '4rem' }}>
       {/* ── Floating Craft & Cream Officer Navbar ────────────────────────── */}
@@ -360,7 +364,7 @@ export function AdminPanel() {
           }}
         >
           {/* Brand */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <NavLink to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', textDecoration: 'none' }}>
             <BrandMark />
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span
@@ -388,7 +392,7 @@ export function AdminPanel() {
                 ADMIN DESK
               </span>
             </div>
-          </div>
+          </NavLink>
 
           {/* Pill Tab Switcher */}
           <div
@@ -409,7 +413,9 @@ export function AdminPanel() {
               { id: 'users' as const, label: `Citizens (${adminUsers.length})`, Icon: Users },
             ].map(({ id, label, Icon }) => {
               const active = activeTab === id;
-              return (
+              if (!isAuthenticated) return null;
+
+  return (
                 <button
                   key={id}
                   type="button"

@@ -38,37 +38,23 @@
 
     <!-- ── Google Identity Services SDK ─────────────────────────── -->
     <script src="https://accounts.google.com/gsi/client" async defer></script>
-
-    <!-- ── Inline splash / loader styles ────────────────────────── -->
-    <style>
-      .bridge-arc {
-        stroke-dasharray: 63;
-        stroke-dashoffset: 63;
-        animation: bridgeDraw 1.4s ease-in-out infinite;
-      }
-      @keyframes bridgeDraw {
-        0%   { stroke-dashoffset: 63;  opacity: 0.3; }
-        50%  { stroke-dashoffset: 0;   opacity: 1;   }
-        100% { stroke-dashoffset: -63; opacity: 0.3; }
-      }
-    </style>
   </head>
-  <body>
+  <body style="background-color: #FBF6EC;">
     <div id="root">
-      <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100vh; width:100vw; background:#FDFBF6; gap: 1.25rem;">
-        <div class="jansetu-loader">
-          <svg viewBox="0 0 64 64" fill="none" width="84" height="84">
-            <circle cx="32" cy="32" r="30" fill="#EFE7DB" stroke="rgba(31,45,38,0.13)" stroke-width="1.5" />
-            <path class="bridge-arc" d="M12 34 Q32 12 52 34" 
-                  stroke="#1F2D26" stroke-width="4" stroke-linecap="round" fill="none"/>
-            <line x1="10" y1="43" x2="54" y2="43" 
-                  stroke="#C9482C" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div style="font-family: 'Geist', system-ui, sans-serif; font-size: 1.2rem; font-weight: 500; color: #1F2D26; letter-spacing: -0.02em;">
-          JanSetu <span style="color: #C9482C; font-family: 'Instrument Serif', serif; font-style: italic;">civic ledger</span>
-        </div>
-      </div>
+      <!-- Matches #craft-preloader cream sheet so frame 0 has zero old-loader flash -->
+      <div
+        aria-hidden="true"
+        style="
+          position: fixed;
+          inset: 0;
+          background-color: #FBF6EC;
+          background-image:
+            radial-gradient(rgba(30, 43, 77, 0.05) 1px, transparent 1px),
+            radial-gradient(circle at 50% 42%, rgba(229, 169, 60, 0.16), transparent 62%),
+            linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(240, 227, 204, 0.5) 100%);
+          background-size: 18px 18px, 100% 100%, 100% 100%;
+        "
+      ></div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
